@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<title>AI產業風暴觀察</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: 中軸時間線，左欄利空、右欄利多（台股慣例：紅漲綠跌），手機收成單欄 */
+:root{
+  --bg:#f5f6f4; --surface:#ffffff; --fg:#1b1f22; --muted:#5e666c; --line:#d5dad6;
+  --pos:#c4302b; --pos-soft:#fbe9e7; --neg:#17845a; --neg-soft:#e3f3ea; --neu:#6b7280; --neu-soft:#eceff1;
+  --ink:#24456b;
+  --f-display:"Noto Serif TC","Songti TC",serif; --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121517; --surface:#1b1f22; --fg:#e6e9ea; --muted:#9aa3a8; --line:#2f363a;
+  --pos:#f06a5f; --pos-soft:#3a1f1d; --neg:#4cc58f; --neg-soft:#16301f; --neu:#a3abb1; --neu-soft:#262b2e; --ink:#8fb3dc; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121517; --surface:#1b1f22; --fg:#e6e9ea; --muted:#9aa3a8; --line:#2f363a;
+  --pos:#f06a5f; --pos-soft:#3a1f1d; --neg:#4cc58f; --neg-soft:#16301f; --neu:#a3abb1; --neu-soft:#262b2e; --ink:#8fb3dc; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4.4vw,40px);line-height:1.2;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-size:20px;margin:0 0 8px}
+.lead{color:var(--muted);max-width:none;margin:6px 0 0}
+.meta{font-family:var(--f-mono);font-size:12px;color:var(--muted);letter-spacing:.04em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.chartbox{overflow-x:auto}
+svg text{font-family:var(--f-mono)}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tally div{border-left:3px solid var(--line);padding-left:10px}
+.tally b{display:block;font-family:var(--f-mono);font-size:22px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+.controls button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.controls button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.controls .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+/* timeline */
+.tl{display:flex;flex-direction:column;gap:22px}
+.day{display:grid;grid-template-columns:1fr 92px 1fr;gap:0 14px;align-items:start}
+.day .neg-col,.day .pos-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.day .neg-col{align-items:flex-end}
+.axis{position:relative;text-align:center;align-self:stretch}
+.axis::before{content:"";position:absolute;left:50%;top:0;bottom:-22px;width:2px;background:var(--line);transform:translateX(-50%)}
+.date{position:relative;display:inline-block;background:var(--bg);font-family:var(--f-mono);font-weight:600;font-size:13px;padding:2px 6px;border:1px solid var(--line);border-radius:6px}
+.date small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.neu-row{grid-column:1 / -1;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-width:460px;width:100%;min-width:0}
+.card.pos{border-left:4px solid var(--pos)} .card.neg{border-right:4px solid var(--neg)} .card.neu{border-top:3px solid var(--neu);max-width:520px}
+.card .tag{font-size:11px;letter-spacing:.06em;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;padding:0 7px;border-radius:999px;font-weight:700}
+.pill.pos{background:var(--pos-soft);color:var(--pos)} .pill.neg{background:var(--neg-soft);color:var(--neg)} .pill.neu{background:var(--neu-soft);color:var(--neu)}
+.card h3{font-size:15px;margin:4px 0 2px;line-height:1.45}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+.card .src{font-size:12px;margin-top:4px}
+.card .src a{color:var(--ink)}
+.quote{font-family:var(--f-display);color:var(--fg)}
+.upcoming td,.upcoming th{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+.upcoming th{font-size:12px;color:var(--muted);font-weight:500}
+.upcoming td:first-child{font-family:var(--f-mono);white-space:nowrap}
+.tablebox{overflow-x:auto}
+.note{font-size:12.5px;color:var(--muted)}
+.hidden-day{display:none}
+h3.sub{font-family:var(--f-display);font-size:16px;margin:18px 0 8px}
+.gtable td:first-child{font-family:var(--f-body);white-space:nowrap;color:var(--muted);font-size:13px}
+.gtable td{font-size:13.5px}
+.gtable{min-width:760px}
+.impacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.impacts .card{max-width:none}
+@media (max-width:720px){
+  .day{grid-template-columns:64px 1fr;gap:10px}
+  .axis{grid-row:1 / span 3;grid-column:1}
+  .day .neg-col,.day .pos-col{grid-column:2;align-items:stretch}
+  .neu-row{grid-column:2;justify-content:flex-start;margin-top:0}
+  .card{max-width:none}
+  .card.neg{border-right:1px solid var(--line);border-left:4px solid var(--neg)}
+}
+@media (prefers-reduced-motion:no-preference){.card{transition:opacity .2s}}
+
+.topnav{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.topnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;font-size:15px;font-weight:600;color:var(--ink);background:var(--surface);border:1.5px solid var(--ink);border-radius:10px;text-decoration:none;transition:background .15s,color .15s}
+.topnav a:hover{background:var(--ink);color:var(--surface)}
+.topnav a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.topnav a.go{background:var(--ink);color:var(--surface)}
+.topnav a.go:hover{opacity:.88}
+@media (max-width:720px){.topnav a{flex:1 1 calc(50% - 10px);justify-content:center;text-align:center;font-size:14px;padding:6px 10px}}
+.idx td,.idx th{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:top;white-space:nowrap}
+.idx th{font-size:12px;color:var(--muted);font-weight:500}
+.idx td:first-child,.idx th:first-child{text-align:left;font-family:var(--f-body)}
+.idx td{font-family:var(--f-mono)}
+.idx small{display:block;font-size:11.5px}
+.up{color:var(--pos)} .dn{color:var(--neg)}
+.chartbox,.tablebox{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chartbox::-webkit-scrollbar,.tablebox::-webkit-scrollbar{display:none}
+.sbar{position:relative;height:8px;margin:0 0 10px;background:var(--neu-soft);border-radius:999px;touch-action:none;cursor:pointer}
+.sbar[hidden]{display:none}
+.sbar i{position:absolute;top:0;bottom:0;left:0;background:var(--ink);border-radius:999px;min-width:28px;cursor:grab}
+.sbar i:active{cursor:grabbing}
+.sbar-hint{font-size:11.5px;color:var(--muted);text-align:right;margin:4px 0 4px}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:20;font:inherit;font-size:15px;font-weight:700;color:var(--surface);background:var(--ink);border:0;border-radius:10px;min-height:44px;padding:0 18px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.totop.show{opacity:1;pointer-events:auto;transform:none}
+.totop:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.watch td{font-size:13px;white-space:nowrap}
+.watch td.wrap{white-space:normal;min-width:150px}
+.watch td.num{text-align:right;font-family:var(--f-mono)}
+.watch th.num{text-align:right}
+.watch{min-width:980px}
+.lim{font-size:10.5px;font-weight:700;color:var(--pos);border:1px solid var(--pos);border-radius:4px;padding:0 3px;margin-left:4px}
+
+.idx{min-width:720px}
+
+:root{--s-dow:#a0670f;--s-spx:#6a4fb0;--s-ndq:#24456b;--s-tw:#0e7c86}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--s-dow:#e0a64a;--s-spx:#ad97f0;--s-ndq:#8fb3dc;--s-tw:#4fc6cf}}
+:root[data-theme="dark"]{--s-dow:#e0a64a;--s-spx:#ad97f0;--s-ndq:#8fb3dc;--s-tw:#4fc6cf}
+
+:root{--warn:#a15c00;--warn-soft:#fff4e0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--warn:#f0b357;--warn-soft:#33260f}}
+:root[data-theme="dark"]{--warn:#f0b357;--warn-soft:#33260f}
+.risk{margin-top:16px;border:1.5px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:14px 16px}
+.risk-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}
+.risk-head h2{margin:0;font-size:19px}
+.risk-tag{font-size:12px;font-weight:700;color:var(--surface);background:var(--warn);border-radius:6px;padding:2px 8px;letter-spacing:.06em}
+.risk p{margin:0 0 8px}
+.risk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 20px}
+.risk-grid ul{margin:4px 0 8px;padding-left:20px}
+.risk-grid li{font-size:14px;margin:2px 0}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="meta">截至 2026-11-30 19:50 台北時間 · 研究參考，非投資建議</div>
+    <h1>AI產業風暴觀察</h1>
+    <p class="lead">起點：10/29《紐時》首報輝達執行長黃仁勳與新加坡 Megaspeed 前主管黃樂關係密切，美方懷疑她與中國情報單位有關，引發黃仁勳 11/12 辭職、11/23 復職與一連串國會調查。最新（11/30）：台股選後大漲 1,811.47 點、收 41,119.55 點，站回 4 萬點與年線，台積電收 2,280 元（+4.59%）；技嘉卻逆勢收跌 3.84% 至 263 元，因彭博報導其組裝的 GB300 機櫃出現在與黃樂有關的上海資料中心。技嘉稱該樣本機 2025 年底出貨給馬來西亞客戶、出貨前已取得出口許可，正在追查流向，若客戶違約將停止供貨。黃仁勳 12/1 接受眾院閉門訪談、12/3 參院公開作證。</p>
+
+    <section class="risk" aria-labelledby="h-risk">
+      <div class="risk-head"><span class="risk-tag">危險觀察指標</span><h2 id="h-risk">技嘉 GB300 伺服器流入上海</h2></div>
+      <p>這是首份 Blackwell 機櫃出現在中國資料中心的文件證據，也是第一次有台廠產品被點名。風險不只在技嘉：若查出台廠出貨流程有漏洞，美方可能對東南亞出貨收緊許可、要求更深的 KYC，甚至追究出貨商責任。</p>
+      <div class="risk-grid">
+        <div><b>已知事實</b><ul>
+          <li>彭博 11/27 依中國貸款文件報導：上海朔耀以一套 GB300 NVL72 機櫃抵押借款 9,600 萬元人民幣，保固序號追到技嘉。</li>
+          <li>技嘉 11/29 晚發重訊、11/30 開盤前說明：樣本機 2025 年底出貨給馬來西亞客戶，已取得出口許可、客戶簽有不得轉運與不得出租給中資的保證；之後仍有少量出貨給同一客戶。</li>
+          <li>技嘉稱無法證實序號出現在上海，尚未接到美方或台灣檢調聯繫；否認曾介紹黃仁勳與黃樂認識。</li>
+          <li>東南亞約占技嘉出貨 22%～25%；公司稱協助客戶申請美方許可可能延長交期，但不影響庫存與業績。</li>
+          <li>11/30 技嘉盤中跌近 6%，收 263 元（−3.84%），大盤同日漲 4.61%。</li>
+        </ul></div>
+        <div><b>接下來要看</b><ul>
+          <li>馬來西亞客戶身分，是否與 Megaspeed 或已列入實體清單的公司有關。</li>
+          <li>美國商務部、司法部或台灣經濟部是否立案調查技嘉或其他出貨商。</li>
+          <li>12/1 眾院訪談、12/3 參院聽證是否追問台廠出貨與 KYC。</li>
+          <li>技嘉 12 月營收與東南亞出貨是否因許可延後而下滑。</li>
+          <li>其他台廠（鴻海、廣達、緯創、英業達、華碩）是否被要求說明東南亞客戶。</li>
+        </ul></div>
+      </div>
+      <p class="note">來源：<a href="https://www.cna.com.tw/news/afe/202611300053.aspx" target="_blank" rel="noopener">中央社（11/30 11:25）</a>、<a href="https://news.tvbs.com.tw/tech/4058642" target="_blank" rel="noopener">TVBS（11/30 17:39）</a>、<a href="https://www.ctee.com.tw/news/20261130700584-430201" target="_blank" rel="noopener">工商時報（11/30）</a>、<a href="https://finance.yahoo.com/technology/articles/nvidia-blackwell-chips-turn-china-114546617.html" target="_blank" rel="noopener">Yahoo Finance 轉載彭博（11/27）</a>、<a href="https://www.cnyes.com/twstock/2376" target="_blank" rel="noopener">鉅亨網技嘉報價</a>。</p>
+    </section>
+    <nav class="topnav" aria-label="頁內導覽">
+      <a href="#h-risk">危險觀察指標</a>
+      <a href="#h-tl">最新事件</a>
+      <a href="#h-next">後續重點事件</a>
+      <a href="#h-idx">美股與台股指數</a>
+      <a href="#h-price">輝達股價錨點</a>
+      <a class="go" href="impact.html">產業影響 →</a>
+    </nav>
+  </header>
+
+  <section aria-labelledby="h-tl">
+    <h2 id="h-tl">事件時間軸</h2>
+    <div class="legend" style="margin-bottom:10px">
+      <span><span class="dot" style="background:var(--pos)"></span>利多（對老黃／輝達有利）</span>
+      <span><span class="dot" style="background:var(--neg)"></span>利空</span>
+      <span><span class="dot" style="background:var(--neu)"></span>中性／混合</span>
+      <span>由新到舊排列；日期除註明「台北」外為美東時間</span>
+      <span id="count" class="meta"></span>
+    </div>
+    <div class="controls" role="toolbar" aria-label="篩選">
+      <button type="button" data-pol="all" aria-pressed="true">全部</button>
+      <button type="button" data-pol="pos" aria-pressed="false">只看利多</button>
+      <button type="button" data-pol="neg" aria-pressed="false">只看利空</button>
+      <span class="sep"></span>
+      <button type="button" data-cat="all" aria-pressed="true">所有類別</button>
+      <button type="button" data-cat="政治" aria-pressed="false">政治／國會</button>
+      <button type="button" data-cat="言論" aria-pressed="false">重大言論</button>
+      <button type="button" data-cat="調查" aria-pressed="false">調查</button>
+      <button type="button" data-cat="公司" aria-pressed="false">公司治理</button>
+      <button type="button" data-cat="財報" aria-pressed="false">財報</button>
+      <button type="button" data-cat="市場" aria-pressed="false">市場／產業</button>
+      <button type="button" data-cat="融資" aria-pressed="false">AI 融資</button>
+      <button type="button" data-cat="放空" aria-pressed="false">放空機構</button>
+    </div>
+    <div id="tl" class="tl" style="margin-top:18px"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-next">
+    <h2 id="h-next">後續重點事件</h2>
+    <div class="tablebox"><table class="upcoming" style="border-collapse:collapse;width:100%">
+      <thead><tr><th>日期（美東）</th><th>事項</th><th>可能影響</th></tr></thead>
+      <tbody>
+        <tr><td>11/30–12/3</td><td>輝達 GTC 首度在華府舉行；12/1 主題演講改由副總裁 Ian Buck 主講</td><td>輝達未說明黃仁勳是否出席；產品與政策訊息與國會訪談同日登場</td></tr>
+        <tr><td>12/1（週二）</td><td>黃仁勳接受眾院三委員會閉門筆錄訪談（外交、情報、中共問題委員會）；Marvell 同日公布財報</td><td>復職後首次國會面對面，眾院情報委員會稱「changes nothing」；民主黨領袖舒默、Jeffries 另誓言調查政府介入</td></tr>
+        <tr><td>12/2</td><td>法務長 Tim Teter 受訪；Guthrie 要求 Kress 簡報的期限</td><td>法遵細節、Megaspeed 銷售數字</td></tr>
+        <tr><td>12/3</td><td>參院銀行委員會公開作證（黃仁勳為唯一證人，聽證主題「保護美國的 AI 優勢：美國出口管制監督」）；Punchbowl 報導同日下午 2 點另與該委員會共和黨議員及其他業界人士會面</td><td>公開發言，市場與政治雙重檢驗；彭博上海 GB300 報導預料成為質詢重點；法律評論者認為律師可能建議他援引第五修正案</td></tr>
+        <tr><td>12/4</td><td>輝達第三季 10-Q 申報期限；白宮官員稱川普同日出席台積電亞利桑那廠新階段活動並致詞</td><td>10-Q 已延後申報，市場關注新增的風險揭露與調查說明；川普曾稱台灣「偷走」晶片生意，致詞內容可能牽動台積電與關稅議題</td></tr>
+        <tr><td>12/8–12/9</td><td>聯準會貨幣政策會議</td><td>11/25 時 CME 期貨隱含 12 月升息機率約 98%，升息將加重 AI 融資壓力</td></tr>
+        <tr><td>12/10</td><td>商務部長盧特尼克出席參院銀行委員會</td><td>出口許可、Megaspeed 與 BIS 執法問題的行政部門說明</td></tr>
+        <tr><td>12 月</td><td>NDAA 兩院協商：AI Overwatch Act、MATCH Act、Chip Security Act 是否保留；《紐時》11/28 稱 MATCH 法案最快 12 月表決</td><td>若納入，對中與東南亞出貨的長期限制加大；參議員柯頓稱國會「無論如何」都會通過新的晶片出口限制</td></tr>
+        <tr><td>2027/1/5</td><td>USTR 301「產能過剩」提案的書面意見截止，1/25 起在 ITC 舉行公聽會</td><td>台灣提案為最高 15%、不疊加，替代稅率最高 25%；半導體與 232 品項豁免；尚無生效日</td></tr>
+        <tr><td>2027/1/10</td><td>美中貿易休戰到期</td><td>關稅與晶片管制可能一起重談；中國對 301 提案（最高 20%）的反應待觀察</td></tr>
+        <tr><td>2027/1/27</td><td>中國暫停對美鎵、鍺、銻出口禁令的新期限（原 11/27，11/24 延長）</td><td>若美中談判破局，可能恢復禁令</td></tr>
+        <tr><td>2027/2 中下旬</td><td>BIS 11/19 新規的 90 天許可期限：境外資料中心租算力給中國企業須取得許可，且適用既有業務</td><td>未取得許可者須終止中國客戶，否則面臨罰款、刑責或列入黑名單；東南亞出貨何時恢復也取決於許可流程</td></tr>
+        <tr><td>2027/2 下旬前</td><td>標普 CreditWatch 負向觀察的 90 天期限（11/25 起算）</td><td>標普預期可能調降一級（現為 AA），視治理改善與調查結果而定</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-idx">
+    <h2 id="h-idx">美股與台股指數變化參考</h2>
+    <p class="note" style="margin:0 0 10px">以 10/28（《紐時》首報前一天）收盤為 100。美股為美東收盤日，台股為台北收盤日，台股反應美股消息通常晚一天。只畫有查證來源的收盤點。</p>
+    <div class="chartbox"><svg id="idxchart" viewBox="0 0 720 280" width="100%" style="min-width:520px" role="img" aria-label="以 10/28 為 100：11/20 道瓊 91.8、標普 89.2、那斯達克 85.2、台股 76.6；最新 道瓊 96.8、標普 94.2、那斯達克 90.9（11/27）、台股 87.4（11/30）"></svg></div>
+    <div class="tablebox" style="margin-top:12px"><table class="idx" style="border-collapse:collapse;width:100%">
+      <thead><tr><th>指數</th><th>10/28 基準</th><th>黃仁勳辭職</th><th>11/20 低點</th><th>復職反應</th><th>10/28 → 最新</th></tr></thead>
+      <tbody>
+        <tr><td>道瓊</td><td>52,475.10</td><td>52,297.09<small class="dn">11/12 −0.36%</small></td><td>48,147.03<small class="dn">−1.94%</small></td><td>49,595.31<small class="up">11/23 +3.01%</small><small class="up">11/24 50,018.70 +0.85%</small><small class="up">11/25 50,182.95 +0.33%</small><small class="up">11/27 50,774.94 +1.18%</small></td><td class="dn">−3.2%<small>11/27 收盤</small></td></tr>
+        <tr><td>標普 500</td><td>7,743.98</td><td>7,592.40<small class="dn">11/12 −0.35%</small></td><td>6,910.54<small class="dn">−3.70%</small></td><td>7,237.17<small class="up">11/23 +4.73%</small><small class="dn">11/24 7,201.09 −0.50%</small><small class="dn">11/25 7,182.78 −0.25%</small><small class="up">11/27 7,297.49 +1.60%</small></td><td class="dn">−5.8%<small>11/27 收盤</small></td></tr>
+        <tr><td>那斯達克</td><td>26,549.85</td><td>25,366.09<small class="dn">11/12 −0.39%</small></td><td>22,617.73<small class="dn">−5.28%</small></td><td>24,089.56<small class="up">11/23 +6.51%</small><small class="dn">11/24 23,733.54 −1.48%</small><small class="dn">11/25 23,585.80 −0.62%</small><small class="up">11/27 24,129.50 +2.31%</small></td><td class="dn">−9.1%<small>11/27 收盤</small></td></tr>
+        <tr><td>費城半導體</td><td>—</td><td class="dn">11/12 −0.54%</td><td class="dn">−10.73%<small>10/28 起累計 −28.0%</small></td><td class="up">11/23 +14.03%<small class="dn">11/24 8,832.50 −7.88%</small><small class="dn">11/25 8,774.86 −0.65%</small><small class="up">11/27 9,186.71 +4.69%</small></td><td class="dn">約 −21.4%<small>由漲跌幅推算</small></td></tr>
+        <tr><td>台股加權（台北）</td><td>47,035</td><td>43,675<small class="up">11/13 +1.35%（推算）</small><small class="dn">11/16 41,040 −6.03%</small></td><td>36,033<small class="dn">−6.23%</small></td><td>40,122.35<small class="up">11/23 +2.16%、11/24 +8.99%</small><small class="dn">11/25 38,195.43 −4.80%（盤中低點 36,681.90）</small><small class="up">11/26 39,151.81 +2.50%</small><small class="up">11/27 39,308.08 +0.40%</small><small class="up">11/30 41,119.55 +4.61%</small></td><td class="dn">−12.6%<small>11/30 收盤</small></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">台股 11/12 收 43,091.87（−2.63%，辭職公告前已因傳聞下跌）；11/13 收盤由 11/16 收盤與跌點推算。11/23 台股收 36,811.89；11/26 收 39,151.81 點（+956.38 點、+2.50%），成交 8,175 億元，盤中最高 39,459.95 點；11/27 收 39,308.08 點（+156.27 點、+0.40%），成交 6,660.69 億元量縮，週線大漲 3,274 點。美股 11/26 感恩節休市，11/27 黑五半日市收盤：道瓊 50,774.94（+591.99 點）、標普 7,297.49、那斯達克 24,129.50、費半 9,186.71（+411.84 點），三大指數週線各漲約 5.5%～6.7%。台指期夜盤 11/27 收 39,153 點（−197 點）。11/30 台股收 41,119.55 點（+1,811.47 點），成交 9,955.97 億元。來源：<a href="https://money.udn.com/money/story/5607/9910759" target="_blank" rel="noopener">經濟日報（台股 11/30 收盤）</a>、<a href="https://www.fx168news.com/express/fastnews/1457667" target="_blank" rel="noopener">FX168（10/28）</a>、<a href="https://www.xinhuanet.com/world/20261113/c5b7bedd5824409d8965bae39144c8d9/c.html" target="_blank" rel="noopener">新華網（11/12）</a>、<a href="https://news.cnyes.com/news/id/6660716" target="_blank" rel="noopener">鉅亨網（11/12 費半）</a>、<a href="https://www.fx168news.com/express/fastnews/1473623" target="_blank" rel="noopener">FX168（11/20）</a>、<a href="https://news.cnyes.com/news/id/6669311" target="_blank" rel="noopener">鉅亨網（11/20 費半）</a>、<a href="https://udn.com/news/story/6811/9897644" target="_blank" rel="noopener">聯合新聞網（11/23）</a>、<a href="https://news.cts.com.tw/cna/money/202611/202611243104536.html" target="_blank" rel="noopener">中央社（11/23 費半）</a>、<a href="https://statementdog.com/news/18050" target="_blank" rel="noopener">財報狗（台股 11/12）</a>、<a href="https://www.peoplenews.tw/?p=67801" target="_blank" rel="noopener">民報（台股 11/16）</a>、<a href="https://cyberq.tw/2026/11/23/nvidias-board-unanimously-resolved/" target="_blank" rel="noopener">cyberq（台股 10/28、11/20）</a>、<a href="https://news.cnyes.com/news/id/6670177" target="_blank" rel="noopener">鉅亨網（台股 11/23）</a>、<a href="https://money.udn.com/money/story/5607/9899331" target="_blank" rel="noopener">經濟日報（台股 11/24）</a>、<a href="https://finance.ettoday.net/news/3278006" target="_blank" rel="noopener">ETtoday（美股 11/24）</a>、<a href="https://finance.ettoday.net/news/3278082" target="_blank" rel="noopener">ETtoday（台股 11/25 盤中）</a>、<a href="https://www.cna.com.tw/news/afe/202611250138.aspx" target="_blank" rel="noopener">中央社（台股 11/25 收盤）</a>、<a href="https://finance.yahoo.com/markets/live/stock-market-today-wednesday-november-25-dow-sp-500-nasdaq-pce-inflation-data-091428237.html" target="_blank" rel="noopener">Yahoo Finance（美股 11/25）</a>、<a href="https://www.fool.com/coverage/stock-market-today/2026/11/25/stock-market-today-nov-25-dow-erases-1-100-point-loss-as-wall-street-stages-dramatic-late-day-comeback/" target="_blank" rel="noopener">Motley Fool（標普 11/25）</a>、<a href="https://www.techi.com/chip-stocks-recover-early-slide-nasdaq-close-november-25/" target="_blank" rel="noopener">TECHi（費半 11/25）</a>、<a href="https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E5%8B%81%E6%8F%9A%E9%80%BE1200%E9%BB%9E%E5%BE%8C%E6%8B%89%E5%9B%9E-%E5%8F%B0%E7%A9%8D%E9%9B%BB%E5%B9%B3%E7%9B%A42150%E5%85%83-033509601.html" target="_blank" rel="noopener">中央社（台股 11/26 盤中）</a>、<a href="https://money.udn.com/money/story/12509/9903549" target="_blank" rel="noopener">經濟日報（台股 11/26 收盤）</a>、<a href="https://money.udn.com/money/story/5612/9905958" target="_blank" rel="noopener">經濟日報引中央社（台股 11/27 收盤）</a>、<a href="https://www.ftnn.com.tw/news/600317" target="_blank" rel="noopener">FTNN（美股與費半 11/27）</a>、<a href="https://finance.biggo.com/news/94218d89-8592-4b2f-a61c-1e75d032506d" target="_blank" rel="noopener">BigGo Finance（美股 11/27、週線）</a>、<a href="https://www.4gtv.tv/article/2026112806000008" target="_blank" rel="noopener">四季線上（台指期夜盤 11/27）</a>。11/25 標普收盤點位取自 Motley Fool 報價列，漲跌幅與 Yahoo 一致。</p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-price">
+    <h2 id="h-price">輝達股價錨點（美元，收盤）</h2>
+    <p class="note" style="margin:0 0 8px">只畫出有查證來源的收盤價，點與點之間的虛線不代表每日走勢。11/12、11/23 由前一個收盤價和報導漲跌幅推算；11/24 原為推算值，已由 11/25 收盤 149.30 美元與跌幅 6.08 美元回推核實為 155.38 美元。11/27 收 150.49 美元（+0.80%），取自 <a href="https://finance.biggo.com/news/94218d89-8592-4b2f-a61c-1e75d032506d" target="_blank" rel="noopener">BigGo Finance</a> 與 <a href="https://miltonbergedge.com/daily/2026-11-27" target="_blank" rel="noopener">Miltonberg Edge</a>，兩者一致。</p>
+    <div class="chartbox"><svg id="price" viewBox="0 0 720 260" width="100%" style="min-width:520px" role="img" aria-label="輝達收盤價：10/28 215.38、11/11 173.73、11/12 約166.19、11/20 125.53、11/23 約165.05、11/24 155.38、11/25 149.30、11/27 150.49 美元"></svg></div>
+    <div class="tally" style="margin-top:12px">
+      <div><span class="meta">10/28 → 11/20 輝達</span><b>−41.7%</b><span class="note">同期費半 −28.0%</span></div>
+      <div><span class="meta">11/23 單日 輝達</span><b style="color:var(--pos)">+31.48%</b><span class="note">2003 年以來最大單日漲幅</span></div>
+      <div><span class="meta">11/24 單日 輝達</span><b style="color:var(--neg)">−5.86%</b><span class="note">同日費半 −7.88%</span></div>
+      <div><span class="meta">11/25 單日 輝達</span><b style="color:var(--neg)">−3.91%</b><span class="note">收 149.30 美元；費半 −0.65%</span></div>
+      <div><span class="meta">11/27 單日 輝達</span><b style="color:var(--pos)">+0.80%</b><span class="note">收 150.49 美元，10/28 起 −30.1%；同日費半 +4.69%</span></div>
+    </div>
+  </section>
+
+  <p class="note">台廠觀察名單、全球 AI 半導體影響與 AI 融資動態在<a href="impact.html">「產業影響」頁面</a>。事件正負面為依公開報導的研判，不代表最終結果；「傳聞」標記者為媒體引述知情人士或未經官方證實。本頁僅供研究參考，不構成投資建議。利益揭露：本頁由 Anthropic 開發的 Claude 整理，頁中提及 Anthropic IPO 與台積電投資 Anthropic，相關內容僅依公開報導。</p>
+</div>
+
+<script>
+const S = {
+  sec23:"https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000090/nov23pressrelease.htm",
+  sec12:"https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000082/nvidiaannouncesceotransiti.htm",
+  forbes:"https://www.forbes.com/sites/alisondurkee/2026/11/23/jensen-huang-returns-timeline-of-the-nvidia-scandal-as-he-makes-a-comeback/",
+  cyberq:"https://cyberq.tw/2026/11/23/nvidias-board-unanimously-resolved/",
+  cnbcMega:"https://www.cnbc.com/2026/11/17/megaspeed-investigation-nvidia-jensen-huang.html",
+  bbgMega:"https://www.bloomberg.com/news/articles/2026-11-09/nvidia-intervened-in-us-probe-of-megaspeed-chip-smuggling",
+  fortune:"https://fortune.com/2026/11/11/megaspeed-nvidia-chips-china-singapore-malaysia/",
+  h200:"https://stockanalysis.com/news/nvidia-h200-chips-pile-up-hong-kong/",
+  cnnEarn:"https://www.cnn.com/2026/11/17/tech/nvidia-earnings-jensen-huang-exit",
+  earn:"https://www.streetinsider.com/dr/news.php?gfv=1&id=27363954",
+  xeno:"https://xenospectrum.com/en/nvidia-fy2027-q3-data-center-growth/",
+  npr:"https://www.npr.org/2026/11/17/nx-s1-6044213/jensen-huang-nvidia-congress",
+  cnbcLive12:"https://www.cnbc.com/2026/11/12/nvidia-jensen-huang-ceo-live-updates.html",
+  variety:"https://variety.com/2026/biz/news/nvidia-ceo-jensen-huang-resigns-affairs-alleged-chinese-spy-1236945653/",
+  ndaa:"https://fourweekmba.com/ai-after-huang-3-china-chip-bills-with-120-cosponsors-eye-ndaa/",
+  digi:"https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=775122",
+  afp:"https://finance.yahoo.com/technology/ai/articles/nvidia-faces-us-accounting-probe-215354861.html",
+  cnbcTax:"https://www.cnbc.com/2026/11/20/trump-data-centers-ai-companies-tax.html",
+  chinatimesBessent:"https://www.chinatimes.com/realtimenews/20261123001178-260408",
+  udnBessent:"https://udn.com/news/story/12806/9895498",
+  cnyesTrump:"https://news.cnyes.com/news/id/6670207",
+  udnAltman:"https://udn.com/news/story/12806/9895777",
+  cnyesReuters:"https://news.cnyes.com/news/id/6670198",
+  cnyesClose23:"https://news.cnyes.com/news/id/6670177",
+  cnbcClayton:"https://www.cnbc.com/amp/2026/11/23/nvidia-megaspeed-chipmaker-us.html",
+  nbc:"https://www.nbcnews.com/politics/congress/congress-criticism-jensen-huang-nvidia-reinstated-ceo-trump-rcna610926",
+  cnbcCong:"https://www.cnbc.com/2026/11/23/nvidia-jensen-huang-congress-trump.html",
+  pbs:"https://pbs.org/newshour/politics/huangs-reinstatement-at-nvidia-sparks-fury-in-congress-as-lawmakers-move-forward-with-hearings",
+  cnnLive23:"https://www.cnn.com/2026/11/23/business/live-news/jensen-huang-reinstated-as-ceo-of-nvidia",
+  cnyesTL:"https://news.cnyes.com/news/id/6670331",
+  storm:"https://www.storm.mg/article/11184500",
+  cna24:"https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E7%9B%A4%E4%B8%AD-%E9%80%BE550%E6%AA%94%E6%BC%B2%E5%81%9C%E5%A4%A7%E6%BC%B23368%E9%BB%9E-%E9%BB%83%E4%BB%81%E5%8B%B3%E9%87%8D%E6%8E%8C%E8%BC%9D%E9%81%94-023305307.html",
+  ettoday:"https://finance.ettoday.net/news/3277431",
+  ctChen:"https://www.chinatimes.com/realtimenews/20261124002097-260410",
+  udnWired:"https://udn.com/news/story/125066/9894381",
+  nvBlog:"https://blogs.nvidia.com/blog/nvidia-ai-factory-compute/",
+  ytfPlot:"https://finance.yahoo.com/markets/stocks/articles/plot-twist-cfo-nvidia-interim-100427473.html",
+  cna18:"https://news.cts.com.tw/cna/money/202611/202611243104536.html",
+  saEntity:"https://stockanalysis.com/news/us-blacklists-alibaba-unit-megaspeed/",
+  foxEntity:"https://www.foxbusiness.com/politics/trump-admin-adds-megaspeed-commerce-department-trade-blacklist-after-nvidia-scandal",
+  udnBbg:"https://udn.com/news/story/125066/9897684",
+  bernama:"https://www.bernama.com/en/world/news.php?id=2638495",
+  voco:"https://news.vocofm.com/%E7%94%A2%E6%A5%AD%E7%A7%91%E6%8A%80/212141",
+  cnyesGov:"https://news.cnyes.com/news/id/6670999",
+  cnaChain:"https://www.cna.com.tw/news/afe/202611240170.aspx",
+  udnClose24:"https://money.udn.com/money/story/5607/9899331",
+  btClose24:"https://www.businesstoday.com.tw/article/category/183008/post/202611240015/",
+  gsmAH:"https://gsmglobalnews.com/article/d20261124-huangallhands1.html",
+  foxLive24:"https://www.foxnews.com/live-news/ai-tech-jensen-huang-nvidia-trade-stocks-market-donald-trump-november-24",
+  block25:"https://www.blocktempo.com/taiwan-stocks-celebration-rally-lasts-one-day-tariff-chip-selloff/",
+  ett25:"https://finance.ettoday.net/news/3278082",
+  ett24us:"https://finance.ettoday.net/news/3278006",
+  udn25:"https://money.udn.com/money/story/5612/9900631",
+  bbgTariff:"https://www.bloomberg.com/news/newsletters/2026-11-24/us-said-to-plan-new-round-of-tariffs-on-china-eu",
+  cwSpd:"https://superpowerdaily.com/posts/coreweave-falls-13-as-ai-debt-worries-deepen-after-huang-s-return",
+  burry24:"https://stocktwits.com/news-articles/markets/equity/michael-burry-says-nvidia-s-precarious-normal-returns-with-jensen-huang-back-at-the-helm-loads-up-on-jd-tencent-byd-stocks/cNbs1igR9kU",
+  bsChina:"https://www.business-standard.com/amp/world-news/huang-s-nvidia-comeback-won-t-end-malicious-us-pressure-china-warns-126112400348_1.html",
+  kjd25:"https://www.koreajoongangdaily.com/business/kospi-tumbles-46-triggering-sellside-trading-curb/12989718",
+  biggoJP:"https://finance.biggo.com/news/274bc167-8d04-4626-a754-687871a7959b",
+  tnTariff:"https://technews.tw/2026/11/25/trump-administration-set-to-unveil-new-tariffs-after-probe-on-excess-factory-capacity/",
+  lpbTariff:"https://leprivatebanker.com/2026/11/24/u-s-readies-tariff-increases-on-china-and-eu-goods-as-soon-as-tuesday-targeting-economies-accused-of-subsidizing-industry/",
+  tvbs25:"https://news.tvbs.com.tw/money/4055796",
+  gtsl301:"https://www.globaltradeandsanctionslaw.com/ustr-proposes-section-301-tariffs-on-14-economies-in-structural-excess-capacity-investigations/",
+  hk301:"https://www.hklaw.com/en/insights/publications/2026/11/ustr-proposes-tariffs-following-14-section-301",
+  cnyes301:"https://news.cnyes.com/news/id/6670939",
+  ltn301:"https://ec.ltn.com.tw/article/breakingnews/5653784",
+  spIL:"https://investinglive.com/stocks/s-p-puts-nvidia-s-aa-rating-on-watch-for-a-possible-cut-as-moody-s-holds-steady/",
+  spInv:"https://za.investing.com/news/stock-market-news/sp-global-places-nvidia-rating-on-creditwatch-negative-on-rising-management-and-governance-risks-4597377",
+  techiDL:"https://www.techi.com/bessent-nvidia-board-10-day-deadline-ends-no-public-answer-huang/",
+  udnVance:"https://udn.com/news/story/125066/9902612",
+  gaGe:"https://mediaselangor.com/en/2026/11/409016",
+  sgWong:"https://www.malaymail.com/news/singapore/2026/11/25/singapore-finds-no-basis-for-further-prosecution-of-alice-huang-megaspeed-probe-continues-pm-wong-says/244704",
+  cdsSpd:"https://superpowerdaily.com/posts/investors-push-ai-debt-insurance-costs-to-records-as-cash-flow-doubts-deepen",
+  cdsDB:"https://www.disruptionbanking.com/2026/11/25/why-are-ai-credit-default-swaps-hitting-record-spreads/",
+  dellIR:"https://investors.delltechnologies.com/news-events/press-releases/detail/1665/dell-technologies-delivers-third-quarter-fiscal-2027-financial-results",
+  ctDell:"https://www.ctee.com.tw/news/20261125700948-430201",
+  burryTS:"https://www.thestreet.com/investing/michael-burry-slashes-nvidia-bets-but-issues-stark-warning",
+  burrySA:"https://seekingalpha.com/news/4675991-michael-burry-cuts-nvidia-puts-by-75-exits-semiconductor-etf-puts",
+  piqSucc:"https://piqmarkets.com/story/nvidia-s-huang-tells-colleagues-he-does-not-believe-in-succession-planning",
+  kuo:"https://statuskuo.substack.com/p/will-jensen-huang-plead-the-fifth",
+  ftSEA:"https://www.malaymail.com/news/money/2026/11/26/ft-nvidia-stops-ai-shipments-to-malaysia-singapore-thailand-indonesia-as-us-tightens-china-curbs/244856",
+  ctSEA:"https://www.chinatimes.com/realtimenews/20261126004930-260410",
+  vocoSEA:"https://news.vocofm.com/%E7%94%A2%E6%A5%AD%E7%A7%91%E6%8A%80/212753/",
+  yfUS25:"https://finance.yahoo.com/markets/live/stock-market-today-wednesday-november-25-dow-sp-500-nasdaq-pce-inflation-data-091428237.html",
+  cnyesTrump27:"https://news.cnyes.com/news/id/6673444",
+  udnTrump27:"https://udn.com/news/story/125066/9905220",
+  bbgTrump27:"https://www.bloomberg.com/news/articles/2026-11-27/trump-jensen-huang-ceo-second-term-at-nvidia",
+  udnCBS:"https://udn.com/news/story/125066/9904757",
+  tribCBS:"https://www.tribuneindia.com/news/business/us-intelligence-flags-possible-chinese-surveillance-of-alice-huang-cbs-news-says",
+  tcSEA:"https://techcrunch.com/2026/11/26/nvidia-hits-pause-on-chip-shipments-to-southeast-asia/",
+  cdsICE:"https://www.kucoin.com/news/flash/coreweave-and-nvidia-credit-risk-metrics-hit-record-highs",
+  saCW:"https://stockanalysis.com/news/coreweave-meta-backed-loan-7-percent/",
+  sedBurry:"https://en.sedaily.com/world/2026/11/26/big-short-burry-says-now-is-not-the-time-to-short-nvidia",
+  tnwNeo:"https://thenextweb.com/news/nvidia-gpu-sellers-neoclouds-no-chinese-renters",
+  cnaNeo:"https://www.cna.com.tw/news/aopl/202611270034.aspx",
+  ctNYT:"https://www.chinatimes.com/realtimenews/20261127001023-260408",
+  mdjTW:"https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=d2191a1d-7d03-41fb-96e1-a937cbc703f3",
+  udnClose27:"https://money.udn.com/money/story/5612/9905958",
+  udnLiao:"https://udn.com/news/story/7251/9906113",
+  pmdNV:"https://premarketdaily.com/2026/11/27/nvidia-and-gold-surge-together-as-black-friday-cuts-the-session-short/",
+  yfBW:"https://finance.yahoo.com/technology/articles/nvidia-blackwell-chips-turn-china-114546617.html",
+  kjdBW:"https://www.koreajoongangdaily.com/business/nvidias-blackwell-chips-found-at-china-data-center-linked-to-alice-huang/12995289",
+  ctBW:"https://www.chinatimes.com/realtimenews/20261128000893-260408",
+  tnBW:"https://finance.technews.tw/2026/11/28/chinese-enterprises-use-nvidia-gb300-racks-as-collateral-for-loans",
+  ftnn27:"https://www.ftnn.com.tw/news/600317",
+  mbe27:"https://miltonbergedge.com/daily/2026-11-27",
+  biggo27:"https://finance.biggo.com/news/94218d89-8592-4b2f-a61c-1e75d032506d",
+  udnBIS:"https://udn.com/news/story/6811/9906769",
+  wall247SEA:"https://247wallst.com/investing/2026/11/27/dell-super-micro-under-pressure-as-nvidia-halts-shipments-to-4-asian-countries/",
+  stIves:"https://www.singtaousa.com/2026/11/27/news/usa/jensen-huangs-hearings-in-dc-will-be-a-major-test-of-the-market-tech-bull-dan-ives-says/",
+  ctHawks:"https://www.chinatimes.com/realtimenews/20261128002220-260408",
+  blawPB:"https://news.bloomberglaw.com/tech-and-telecom-law/nvidia-ceo-to-meet-senate-banking-panel-gop-next-week-punchbowl",
+  fjPB:"https://www.financialjuice.com/News/9321397/NVIDIA-CEO-Huang-to-meet-with-Senate-Banking-GOP-on-December-3rd---Punchbowl-NVDA.aspx?xy=rss",
+  usatTSMC:"https://www.yahoo.com/news/politics/articles/trump-speaking-nvidia-chipmaker-pushing-180301762.html",
+  aiaGTC:"https://www.aiaffairs.com/government/house-committees-huang-interviews-nvidia-gtc-keynote/",
+  cnyesGTC:"https://news.cnyes.com/news/id/6674394",
+  biggoGTC:"https://finance.biggo.com/news/4533f86a-74bd-403e-8c41-6206545c5220",
+  hpMcCaul:"https://www.yahoo.com/news/politics/articles/gop-rep-says-trump-getting-153731867.html",
+  aolMcCaul:"https://www.aol.com/articles/house-republican-says-trump-intervening-162326000.html",
+  gsmWH29:"https://gsmglobalnews.com/article/d20261129-whgaggle1.html",
+  ettTrump29:"https://www.ettoday.net/news/20261130/3280710.htm",
+  pwWaPo:"https://politicalwire.com/2026/11/29/jensen-huang-has-hired-many-lobbyists-to-help-prep/",
+  knewsLaw:"https://www.knews.com.tw/news/A764DF786202EDD2F57C255012395237",
+  cnyesTW30:"https://news.cnyes.com/news/id/6675290",
+  cnaTW30:"https://www.cna.com.tw/news/afe/202611300018.aspx",
+  ctTW30:"https://chinatimes.com/realtimenews/20261130001888-260410",
+  cnyesOpen30:"https://news.cnyes.com/news/id/6675152",
+  udn30close:"https://money.udn.com/money/story/5607/9910759",
+  cnaGiga:"https://www.cna.com.tw/news/afe/202611300053.aspx",
+  tvbsGiga:"https://news.tvbs.com.tw/tech/4058642",
+  cteeGiga:"https://www.ctee.com.tw/news/20261130700584-430201",
+  yGigaGov:"https://tw.news.yahoo.com/%E6%8A%80%E5%98%89gb300%E6%8D%B2%E6%B5%81%E5%90%91%E4%B8%AD%E5%9C%8B%E7%96%91%E9%9B%B2-%E5%9C%8B%E7%A7%91%E6%9C%83-%E9%85%8D%E5%90%88%E7%BE%8E%E5%9C%8B-%E9%81%B5%E5%AE%88%E5%9C%8B%E9%9A%9B%E8%A6%8F%E7%AF%84-075107311.html"
+};
+
+// d: 排序用日期, label: 顯示, pol: pos/neg/neu, cat, t: 標題, p: 說明, src: [[名稱,key]], rumor: 是否傳聞
+const E = [
+ {d:"2024-06-01",label:"2024–2025",sub:"前情",pol:"neg",cat:"調查",t:"美商務部 2024 年起調查 Megaspeed",p:"2025/6 BIS 與新加坡警方到場查核並約談黃樂；同月輝達把 Megaspeed 列入「不出售」名單，之後案件由司法部主導刑事調查。",src:[["CNBC 11/17",S.cnbcMega]]},
+ {d:"2025-10-01",label:"2025/10",sub:"前情",pol:"neg",cat:"公司",t:"董事會曾追問，黃仁勳否認與黃樂有不當往來",p:"Wired 報導，董事會後來接受辭呈的關鍵在於他「缺乏坦誠」。",src:[["聯合報引 Wired",S.udnWired]],rumor:true},
+ {d:"2026-08-11",label:"2026/8/11",sub:"背景",pol:"pos",cat:"市場",t:"輝達與六大金融機構建立 5,000 億美元融資平台",p:"Apollo、BlackRock、Blackstone、Brookfield、高盛、KKR 參與，目標是長期動員第三方資金，不是輝達營收。",src:[["NVIDIA Blog",S.nvBlog]]},
+ {d:"2026-10-15",label:"10/15",sub:"背景",pol:"neg",cat:"融資",t:"CoreWeave 違約交換達困境水準",p:"市場開始對靠舉債蓋算力的新興雲端商要求更高的風險溢價。",src:[["CNBC","https://www.cnbc.com/2026/10/15/coreweave-credit-default-swaps-hit-distress-levels-as-investors-sour-on-ai-debt.html"]]},
+ {d:"2026-10-29",label:"10/29",pol:"neg",cat:"言論",t:"《紐時》首報黃仁勳與黃樂關係密切",p:"報導指黃仁勳成為中國情報行動的目標。",src:[["Forbes 時間軸",S.forbes]]},
+ {d:"2026-11-05",label:"11/5",pol:"neg",cat:"政治",t:"眾院議員 Moolenaar 等人要求黃仁勳簡報",p:"國會首次正式介入。",src:[["Forbes",S.forbes]]},
+ {d:"2026-11-05",label:"11/5",pol:"neg",cat:"市場",t:"路透：約 60 萬枚 H200 存放香港，北京未批准進口",p:"中國端需求受政策卡住；輝達未回應。",src:[["StockAnalysis 引路透",S.h200]]},
+ {d:"2026-11-06",label:"11/6",pol:"neg",cat:"融資",t:"CoreWeave 2031 年到期債殖利率突破 16%",p:"AI 信用壓力擴大。",src:[["CNBC","https://www.cnbc.com/2026/11/06/coreweave-bond-yield-tops-16percent-as-ai-credit-stress-rises.html"]]},
+ {d:"2026-11-07",label:"11/7",pol:"neg",cat:"融資",t:"Jefferies：雲端商資本支出可能已見頂，減碼台、韓",p:"四大雲端商 Q3 資本支出 2,020 億美元、年增 108%；認為風險在融資變貴，不是需求消失。台灣、韓國各降 1 個百分點，維持減碼。",src:[["FourWeekMBA","https://fourweekmba.com/ai-jefferies-google-meta-peers-202b-capex-may-have-peaked/"]]},
+ {d:"2026-11-08",label:"11/8",pol:"neg",cat:"公司",t:"黃仁勳寫信承認婚外情，董事會啟動獨立調查",p:"董事會同時表示「沒有理由相信」國安或公司機密外洩。",src:[["cyberq 時間軸",S.cyberq],["Forbes",S.forbes]]},
+ {d:"2026-11-09",label:"11/9",pol:"neg",cat:"調查",t:"彭博：輝達法務長曾介入美方 Megaspeed 調查",p:"報導稱輝達向 BIS 提供的 Megaspeed 銷售數字少算約 5 萬顆。",src:[["Bloomberg",S.bbgMega]]},
+ {d:"2026-11-09",label:"11/9",pol:"neg",cat:"市場",t:"輝達開盤跌逾 7%，黃仁勳取消公開演講",p:"身價半小時蒸發 74 億美元。",src:[["Forbes",S.forbes]]},
+ {d:"2026-11-09",label:"11/9 前後",pol:"neu",cat:"言論",t:"中國外交部：報導是「毫無根據的臆測」",p:"否認黃樂從事間諜活動，之後未再有新表態。",src:[["China Daily HK 相關報導","https://www.chinadailyhk.com/article/642861"]]},
+ {d:"2026-11-11",label:"11/11",pol:"neg",cat:"言論",t:"《紐時》再爆與醫療業務副總裁 Kimberly Powell 的關係",p:"同日《華爾街日報》報導董事會準備讓他下台；Moolenaar 設期限，否則發傳票。",src:[["Forbes",S.forbes]]},
+ {d:"2026-11-11",label:"11/11",pol:"neg",cat:"調查",t:"The Information：至少 75 億美元晶片經 Megaspeed 轉移",p:"經 Megaspeed 與馬來西亞子公司 Speedmatrix，供上海世紀利通資料中心使用；Megaspeed 否認。",src:[["Fortune",S.fortune]],rumor:true},
+ {d:"2026-11-12",label:"11/12",pol:"neg",cat:"公司",t:"黃仁勳辭去總裁、執行長與董事",p:"Kress 暫代 CEO，Harvey C. Jones 出任首位董事長。輝達收跌 4.34%，盤中一度跌 14%。",src:[["SEC 8-K",S.sec12],["cyberq",S.cyberq]]},
+ {d:"2026-11-12",label:"11/12",pol:"neu",cat:"言論",t:"川普：「唯一能接替的人是蘋果的 Tim Cook」",p:"同時稱黃仁勳「做得非常好」；參院多數黨領袖 Thune、Warren 表示國會仍要監督。",src:[["Variety",S.variety],["CNBC",S.cnbcLive12]]},
+ {d:"2026-11-12",label:"11/12",pol:"neg",cat:"市場",t:"全球：資金轉向 AMD、博通，中國國產晶片股大漲",p:"AMD、博通各漲約 6%；寒武紀漲逾 11%、摩爾線程約 7%；中國 AI 應用股智譜跌 10.9%，擔心海外算力被斷。",src:[["24/7 Wall St.","https://247wallst.com/investing/2026/11/23/jensen-huangs-return-just-added-about-500-billion-to-micron-dell-tsmc-and-the-ai-stocks-that-depend-on-nvidia/"],["Yahoo Finance UK","https://uk.finance.yahoo.com/news/china-ai-stocks-tumble-nvidia-064035259.html"]]},
+ {d:"2026-11-12",label:"11/12",pol:"neg",cat:"市場",t:"伯恩斯坦降評輝達，目標價從 400 美元砍半到 200",p:"從「跑贏大盤」降到「與大盤持平」。分析師 Rasgon 說理由是領導層不確定與監管逾風，需求仍強。兩天內第三家下修的券商。",src:[["FourWeekMBA 引 CNBC","https://fourweekmba.com/ai-bernstein-halves-nvidia-target-to-200-12-7x-next-year-eps/"]]},
+ {d:"2026-11-13",label:"11/13",pol:"neg",cat:"政治",t:"參院銀行委員會主席 Tim Scott 傳喚黃仁勳與商務部長盧特尼克",p:"要求兩人就 AI 晶片對中出口作證。",src:[["Al Jazeera","https://aljazeera.com/news/2026/11/13/nvidias-huang-lutnick-summoned-to-testify-to-us-senate"],["Fortune","https://fortune.com/2026/11/13/senate-banking-committee-nvidia-jensen-huang-howard-lutnick/"]]},
+ {d:"2026-11-15",label:"11/15",pol:"pos",cat:"言論",t:"FT：黃仁勳考慮回鍋，盟友成立「作戰室」與連署",p:"「Stand With Jensen」連署開始。",src:[["Forbes",S.forbes]],rumor:true},
+ {d:"2026-11-15",label:"11/15",pol:"neg",cat:"政治",t:"財長貝森特主張外部人選接任，要求 10 天內說明出口合規",p:"期限為 11/25，問題是輝達是否忽略空殼公司轉運跡象。",src:[["cyberq",S.cyberq],["聯合報",S.udnBessent]]},
+ {d:"2026-11-16",label:"11/16",pol:"pos",cat:"言論",t:"川普表示不反對黃仁勳回任",p:"第一次公開放話支持回鍋的可能。",src:[["cyberq",S.cyberq]]},
+ {d:"2026-11-16",label:"11/16",pol:"neg",cat:"政治",t:"BIS 發布臨時最終規則，管制中國企業透過境外資料中心遠端租算力",p:"中國業者稱為「英偉達新規」；東南亞出貨的 KYC 要求更嚴。",src:[["DIGITIMES",S.digi]]},
+ {d:"2026-11-16",label:"11/16 台北",pol:"neg",cat:"市場",t:"亞洲 AI 半導體全面重挫：台股跌 6.03%",p:"台積電 −5.74%、SK 海力士 −7.89%、三星 −4.47%、Kospi −3.59%，Advantest、東京威力、Kioxia 大跌。CNBC 報導董事會不考慮讓黃仁勳回任。",src:[["cyberq",S.cyberq],["Coinpaper","https://coinpaper.com/38921/ai-chip-stocks-crash-sk-hynix-falls-8-tsmc-drops-6-ahead-of-nvidia-earnings"]]},
+ {d:"2026-11-16",label:"11/16",pol:"neg",cat:"市場",t:"日本算力商 Datasection 營收財測下修 89.3%，股價跌停",p:"本期營收預估從 1,622 億日圓降到 173 億日圓、由盈轉虧，一筆約 799 億日圓的 AI 基建訂單取消。公告列的原因是交付延遲與場地解約，沒有提到美國規定；客戶是否為騰訊未獲證實。",src:[["FourWeekMBA","https://fourweekmba.com/ai-datasection-cuts-outlook-89-as-80b-ai-order-is-cancelled/"],["株Times","https://note.com/kabu_times/n/n671c4f06fe19"]]},
+ {d:"2026-11-17",label:"11/17",pol:"pos",cat:"財報",t:"Q3 FY2027 營收 1,158 億美元，優於預期",p:"資料中心 1,076 億（年增 110%），毛利率 74.8%；Q4 財測 1,300 億 ±3%，不含中國資料中心運算營收；Vera Rubin NVL72 開始出貨。",src:[["財報新聞稿",S.earn],["XenoSpectrum",S.xeno]]},
+ {d:"2026-11-17",label:"11/17",pol:"neg",cat:"財報",t:"中國 Hopper 出貨僅 24 億美元，已停止出貨",p:"Kress 說已停出獲許可的 Hopper 產品，中國市場在財測中歸零。",src:[["XenoSpectrum",S.xeno]]},
+ {d:"2026-11-17",label:"11/17",pol:"pos",cat:"財報",t:"Kress 給出 FY2028 營收成長約 75% 的公司財測",p:"雲端業訂單積壓從約 2 兆美元增至 2.5 兆；採購承諾從 2,790 億增至 3,900 億美元，主要來自多年期記憶體合約；Hopper 續約價格最高翻倍。",src:[["investingLive","https://investinglive.com/es/acciones/nvidia-preve-un-crecimiento-del-75-en-sus-ingresos-el-proximo-ano-mientras-kress-apunta-a-una-cartera-de-pedidos-de-25-billones-de-dolares/"],["Inc.","https://www.inc.com/phil-rosen/jensen-huang-nvidia-390-billion-payoff/91438830"]]},
+ {d:"2026-11-17",label:"11/17",pol:"pos",cat:"公司",t:"輝達成立「國安與出口管制監督委員會」",p:"由董事 Suzanne Nora Johnson 擔任召集人，每季至少開會一次，國安與貿易合規團隊直接向委員會報告；川普表示歡迎。",src:[["Fox Business","https://www.foxbusiness.com/fox-news-tech/nvidia-adds-board-oversight-national-security-export-compliance"]]},
+ {d:"2026-11-17",label:"11/17",pol:"neg",cat:"公司",t:"董事長 Jones 在法說會：「無意讓黃仁勳復職」",p:"已委託獵才公司找接班人。",src:[["CNN",S.cnnEarn]]},
+ {d:"2026-11-17",label:"11/17",pol:"pos",cat:"言論",t:"黃仁勳首度發聲：獲邀回任將「很榮幸」",p:"承認個人生活犯下嚴重錯誤，承諾配合獨立調查。",src:[["NPR",S.npr]]},
+ {d:"2026-11-17",label:"11/17",pol:"neg",cat:"調查",t:"商務部與司法部證實 Megaspeed 刑事調查，WSJ 報導 SEC 介入",p:"眾院三委員會宣布 12/1 約談黃仁勳、12/2 約談法務長 Teter。",src:[["CNBC",S.cnbcMega],["Forbes",S.forbes]]},
+ {d:"2026-11-17",label:"11/17",pol:"neg",cat:"政治",t:"三項晶片法案列入參院版 NDAA 修正案",p:"AI Overwatch Act、MATCH Act、Chip Security Act，最終版 12 月協商。",src:[["FourWeekMBA 引 CNBC",S.ndaa]]},
+ {d:"2026-11-17",label:"11/17",pol:"neg",cat:"融資",t:"輝達法說會對支持 AI 生態系融資的口徑轉變",p:"Apollo 執行長 Rowan 警告，若輝達的融資支持縮手，新興雲端商可能面臨「生存危機」。",src:[["Le Private Banker","https://leprivatebanker.com/2026/11/20/ai-credit-gauges-worsen-as-coreweave-default-swaps-widen-toward-1233-basis-points-and-oracle-hits-a-one-month-high/"]]},
+ {d:"2026-11-17",label:"11/17",pol:"neg",cat:"放空",t:"Burry 表示仍放空輝達",p:"輝達此時較 10/6 高點跌 32%。",src:[["Motley Fool","https://www.fool.com/investing/2026/11/17/michael-burry-shorted-nvidia-stock-is-he-about-to-make-another-fortune/"]]},
+ {d:"2026-11-18",label:"11/18",pol:"neg",cat:"政治",t:"參院銀行委員會主席 Tim Scott：黃仁勳同意出席作證",p:"眾院能源商務委員會主席 Guthrie 要求 Kress 在 12/2 前簡報。",src:[["Forbes",S.forbes],["Yahoo Finance",S.ytfPlot]]},
+ {d:"2026-11-19",label:"11/19",pol:"neg",cat:"調查",t:"加州檢察長 Bonta 對輝達發出傳票",p:"調查輝達或黃仁勳的行為是否讓中國取得先進晶片或機密。",src:[["Forbes",S.forbes]]},
+ {d:"2026-11-18",label:"11/18",pol:"neg",cat:"放空",t:"首批做空 AI 債務的 ETF 送件",p:"Tuttle Capital 與 Defiance 申請用 CDS 押注 CoreWeave、Oracle 等 AI 相關公司信用惡化，尚未獲准。",src:[["Archyde","https://www.archyde.com/tuttle-capital-defiance-file-sec-filings-for-first-etfs-betting-against-ai-debt-via-cds/"]]},
+ {d:"2026-11-19",label:"11/19",pol:"neg",cat:"放空",t:"Hunterbrook 放空 AMD，點名中國合規",p:"指 AMD 韌體出現在實體清單上的浪潮信息伺服器；AMD 否認違規。AMD 盤中跌約 9%，兩天約跌 13%。AMD 中港營收約占 22%、新加坡約 12%（2025 年）。",src:[["Motley Fool","https://www.fool.com/investing/2026/11/19/first-nvidia-now-amd-a-short-seller-just-put-its-china-business-under-the-microscope/"],["CNBC","https://www.cnbc.com/2026/11/19/amd-falls-on-short-seller-report-of-alleged-china-exposure.html"]]},
+ {d:"2026-11-19",label:"11/19",pol:"neu",cat:"融資",t:"Anthropic 以 83 美元上市，募資 813 億美元創紀錄",p:"開盤 111.5 美元；隔天跌約 9% 至約 89 美元，沒能止住 AI 股賣壓。",src:[["Nasdaq","https://www.nasdaq.com/articles/why-anthropic-stock-and-down-today"],["Yahoo Finance","https://finance.yahoo.com/markets/stocks/articles/stock-market-today-futures-plunge-131303598.html"]]},
+ {d:"2026-11-20",label:"11/20",pol:"neg",cat:"調查",t:"路透：SEC 調查涵蓋會計問題，輝達單日跌 14% 至 125.53 美元",p:"第三季 10-Q 延後申報；《紐時》另爆 2000 年代中期 100 萬美元和解案。",src:[["AFP via Yahoo",S.afp],["Forbes",S.forbes]]},
+ {d:"2026-11-20",label:"11/20",pol:"pos",cat:"言論",t:"川普記者會：應給黃仁勳「第二次機會」",p:"回任壓力開始升高。",src:[["維基百科彙整","https://zh.wikipedia.org/zh-tw/%E9%BB%83%E4%BB%81%E5%8B%B3"]]},
+ {d:"2026-11-20",label:"11/20",pol:"neg",cat:"政治",t:"川普揚言對海外建 AI 資料中心的美企課「巨額稅」",p:"對台廠海外布局屬中長期地緣風險，目前僅為發言。",src:[["CNBC",S.cnbcTax]]},
+ {d:"2026-11-20",label:"11/20 台北",pol:"neg",cat:"市場",t:"台股加權跌 6.23% 至 36,033 點",p:"自 10/28 累計跌 23.4%。",src:[["cyberq",S.cyberq]]},
+ {d:"2026-11-20",label:"11/20",pol:"neg",cat:"市場",t:"Nasdaq 跌 1,261.47 點（−5.28%），史上第二大跌點",p:"標普 500 跌 3.70%、連跌 7 天，是 2020 年 2 月以來最長；記憶體股同步重挫。",src:[["Yahoo Finance","https://finance.yahoo.com/markets/stocks/articles/wall-street-suffers-historic-losses-012826644.html"]]},
+ {d:"2026-11-20",label:"11/20",pol:"neg",cat:"融資",t:"CoreWeave CDS 約 1,233 bp，Oracle 創一個月高",p:"CoreWeave 隱含 5 年違約機率逾 65%；Oracle 約 328 bp，一年漲逾 3 倍；亞馬遜、Meta 的違約保險成本一年翻倍。",src:[["Le Private Banker","https://leprivatebanker.com/2026/11/20/ai-credit-gauges-worsen-as-coreweave-default-swaps-widen-toward-1233-basis-points-and-oracle-hits-a-one-month-high/"]]},
+ {d:"2026-11-21",label:"11/21",pol:"neu",cat:"調查",t:"《紐時》：SEC 會計調查尚在初期，可能不起訴結束",p:"市場情緒略有緩和。",src:[["AFP via Yahoo",S.afp]],rumor:true},
+ {d:"2026-11-22",label:"11/22",pol:"pos",cat:"言論",t:"川普 Truth Social：「希望輝達董事會重新聘任黃仁勳」",p:"至少兩度致電黃仁勳；奧特曼稱很難想像 AI 產業少了他。",src:[["鉅亨網",S.cnyesTrump],["聯合新聞網",S.udnAltman]]},
+ {d:"2026-11-22",label:"11/22",pol:"pos",cat:"言論",t:"貝森特：「他現在已經在外部了」",p:"從主張外部人選改口，市場解讀為不反對回任；他另稱黃樂案是轉移焦點。",src:[["中時新聞網",S.chinatimesBessent]]},
+ {d:"2026-11-22",label:"11/22",pol:"neg",cat:"調查",t:"國家情報總監 Clayton：調查對象包含黃樂本人",p:"《紐時》報導黃樂曾與中國情報機構高層接觸；WSJ 指中國籍人士 Li Ming 深度參與 Megaspeed。",src:[["CNBC",S.cnbcClayton],["Forbes",S.forbes]]},
+ {d:"2026-11-23",label:"11/23",pol:"pos",cat:"公司",t:"董事會一致決議黃仁勳復職，即日生效",p:"8-K 稱聽取美國政府高層意見後，認定不構成國安風險；Jones 續任董事長；獨立調查繼續。",src:[["SEC 8-K",S.sec23]]},
+ {d:"2026-11-23",label:"11/23",pol:"pos",cat:"公司",t:"復職公告同步宣布找首席合規官、成立獨立調查委員會",p:"首席合規官為新設職位，向提名與公司治理委員會報告；獨立董事委員會調查黃仁勳是否成為外國情報行動目標。公告未提接班計畫。",src:[["SEC 8-K",S.sec23]]},
+ {d:"2026-11-23",label:"11/23",pol:"pos",cat:"市場",t:"輝達收漲 31.48%，費半漲 14.03%",p:"2003 年以來最大單日漲幅，盤中一度漲約 37%。",src:[["中央社",S.cna18],["鉅亨網",S.cnyesTL]]},
+ {d:"2026-11-23",label:"11/23",pol:"pos",cat:"市場",t:"全球：輝達相關股市值一天回升約 5,000 億美元",p:"台積電 ADR +15%、美光 +18%、Dell +21%、ASML +9%、Arm +15%；AMD +7%、博通 +2% 漲幅較小。多數個股仍低於 11/11 收盤。",src:[["24/7 Wall St.","https://247wallst.com/investing/2026/11/23/jensen-huangs-return-just-added-about-500-billion-to-micron-dell-tsmc-and-the-ai-stocks-that-depend-on-nvidia/"],["Yahoo Finance","https://finance.yahoo.com/markets/article/nvidia-soars-25-as-board-reinstates-jensen-huang-as-ceo-chip-stocks-jump-142353537.html"]]},
+ {d:"2026-11-23",label:"11/23",pol:"pos",cat:"放空",t:"輝達空方單日帳面損失約 122 億美元",p:"ORTEX 估計為 2019 年以來最大單日損失，抹掉前一週的帳面獲利；空方自 10 月底以來整體仍獲利。",src:[["Shattered 引路透／ORTEX","https://shattered.io/nvidia-short-sellers-12-2-billion-loss-huang-return-ortex/"]]},
+ {d:"2026-11-23",label:"11/23",pol:"pos",cat:"言論",t:"川普：「I made the deal」",p:"彭博報導川普與副總統范斯週末直接向董事會擔保。",src:[["CNBC",S.cnbcCong],["風傳媒",S.storm]]},
+ {d:"2026-11-23",label:"11/23",pol:"neg",cat:"政治",t:"兩黨議員強烈反彈",p:"Warren：「shocking」；Jeffries：「indefensible」並要求立法；共和黨 Ricketts、Cramer 也質疑；Gallego 要求查公告前的股票交易；眾院外委會民主黨首席議員 Meeks 要求說明川普為何介入。",src:[["NBC",S.nbc],["AP/PBS",S.pbs],["CNN",S.cnnLive23],["Axios","https://www.axios.com/2026/11/23/jensen-huang-nvidia-congress-dc-reaction"]]},
+ {d:"2026-11-23",label:"11/23",pol:"neg",cat:"市場",t:"路透：部分中國客戶取消 RTX PRO 5500 訂單",p:"擔心產品日後無法進入中國；上季中港客戶營收 110.5 億美元。",src:[["鉅亨網引路透",S.cnyesReuters]],rumor:true},
+ {d:"2026-11-23",label:"11/23",pol:"neg",cat:"政治",t:"商務部將 Megaspeed 等 7 家公司列入實體清單",p:"新加坡 Megaspeed、阿里巴巴旗下 Apex、Swiftdata，馬來西亞 Speedmatrix、MSFusion 等，泰國 Megaspeed (Thailand)；許可採「推定拒絕」。阿里巴巴稱列管錯誤；新加坡總理黃循財表示將持續調查。",src:[["StockAnalysis 引路透",S.saEntity],["Fox Business",S.foxEntity]]},
+ {d:"2026-11-23",label:"11/23",pol:"neg",cat:"公司",t:"彭博：董事會週日數小時內拍板，未徵詢代理執行長 Kress",p:"Kress 等高層到最後一刻才知情；另有報導稱副總統范斯居中斡旋、向董事會提供國安擔保。",src:[["經濟日報引彭博",S.udnBbg]],rumor:true},
+ {d:"2026-11-23",label:"11/23",pol:"neg",cat:"政治",t:"舒默、Jeffries 誓言調查政府介入復職",p:"舒默稱將動用國會權力調查政府與輝達高層；Jeffries 要求調查商務部長盧特尼克並在 NDAA 加嚴出口管制；Warren 要求政府交代哪些官員介入。",src:[["Bernama",S.bernama]]},
+ {d:"2026-11-23",label:"11/23 台北",pol:"pos",cat:"市場",t:"台股收漲 778.60 點至 36,811.89 點",p:"川普發文帶動；聯發科、台達電、世芯-KY 漲停，鴻海收黑。",src:[["鉅亨網",S.cnyesClose23]]},
+ {d:"2026-11-24",label:"11/24 台北",pol:"pos",cat:"市場",t:"台股收漲 3,310.46 點（+8.99%）至 40,122.35 點，史上最大收盤漲點",p:"盤中最多漲 3,368 點；台積電漲停收 2,230 元，鴻海、聯發科、台達電、緯穎、世芯-KY、創意、智邦漲停。成交值 4,194 億元為年度新低，三大法人賣超約 1,230 億元。",src:[["中央社",S.cna24],["經濟日報",S.udnClose24],["今周刊",S.btClose24]]},
+ {d:"2026-11-24",label:"11/24 台北",pol:"pos",cat:"市場",t:"台積電、鴻海、廣達：未見客戶調整訂單",p:"台積電侯永清稱短期事件下未見訂單或出貨調整；鴻海劉揚偉稱需求暢旺可延續至少 2～3 年；廣達稱無中國客戶、營運不受影響。",src:[["中央社",S.cnaChain]]},
+ {d:"2026-11-24",label:"11/24 台北",pol:"pos",cat:"市場",t:"亞洲半導體同步大漲",p:"早盤 SK 海力士 +11%、三星 +9%、Kospi 最多 +8%；日經 +5%，Advantest +16%、東京威力 +13%、Kioxia +11%、軟銀 +8%。",src:[["Yahoo Finance UK","https://uk.finance.yahoo.com/news/asian-stocks-roar-back-jensen-024057187.html"]]},
+ {d:"2026-11-24",label:"11/24 台北",pol:"neg",cat:"言論",t:"分析師：調查未落地，台股「還沒真正落底」",p:"陳嘉偉認為黃仁勳回任後實權可能受董事會牽制。",src:[["中時",S.ctChen]]},
+ {d:"2026-11-24",label:"11/24",pol:"neg",cat:"政治",t:"眾院情報委員會：復職「changes nothing」",p:"12/1 眾院閉門訪談、12/3 參院公開作證照常。",src:[["NBC",S.nbc],["CNN",S.cnnLive23]]},
+ {d:"2026-11-24",label:"11/24",pol:"neg",cat:"調查",t:"WSJ：黃仁勳向董事會坦承婚外情不只兩段",p:"董事會認定外遇與未主動報備違反行為準則，仍決定讓他回任；報導另稱司法部長布蘭奇曾告訴川普黃仁勳不是調查對象。",src:[["VOCO 引 WSJ",S.voco]],rumor:true},
+ {d:"2026-11-24",label:"11/24",pol:"neg",cat:"言論",t:"路透：治理專家與股東質疑董事會獨立性",p:"紐約市審計長 Levine（退休基金持有約 500 萬股）稱董事會未說明就翻案、缺乏獨立性；哈佛法學院 Bebchuk 認為過去行為仍可能招來昂貴調查。",src:[["鉅亨網引路透",S.cnyesGov]]},
+ {d:"2026-11-24",label:"11/24",pol:"neu",cat:"公司",t:"黃仁勳員工大會道歉，坦承違反行為準則、正接受心理治療",p:"WSJ 報導，他另宣布直屬主管將向董事會提交對他行為的評核；並感謝政府迅速提供情報，協助董事會判斷國安風險偏低。未見正式接班計畫或其他復職條件。",src:[["GSM Global 引 WSJ",S.gsmAH]]},
+ {d:"2026-11-24",label:"11/24",pol:"pos",cat:"調查",t:"司法部長 Blanche：輝達是「好企業公民」，非刑事調查目標",p:"WSJ 報導 Blanche 週六已告訴川普與范斯，司法部沒有黃仁勳違法或構成國安風險的證據；Blanche 另證實美超微共同創辦人廖益賢對出口違規案不認罪，2027 年 3 月開審。",src:[["Fox News 直播",S.foxLive24],["GSM Global 引 WSJ",S.gsmAH]]},
+ {d:"2026-11-24",label:"11/24",pol:"neg",cat:"政治",t:"舒默指控黃仁勳違反出口管制法，力推兩黨晶片法案",p:"參院少數黨領袖舒默把責任歸咎川普政府，要求通過他與 Warren 支持的兩黨出口管制法案。",src:[["Fox News 直播",S.foxLive24]]},
+ {d:"2026-11-24",label:"11/24",pol:"neg",cat:"政治",t:"中國商務部警告：美方若再加嚴晶片管制將採反制",p:"彭博報導，《環球時報》社評要中國「保持警惕」；中國暫停對美鎵、鍺、銻出口禁令的期限本週五到期，美中休戰 1/10 到期。",src:[["Business Standard 引彭博",S.bsChina]]},
+ {d:"2026-11-24",label:"11/24",pol:"neg",cat:"政治",t:"川普政府傳將重啟關稅：對台灣等 16 個經濟體加徵 301 關稅",p:"WSJ、路透引述知情人士：USTR「產能過剩」301 調查結果最快本週公布，疊加在既有關稅上，用來接替最高法院 2/20 推翻 IEEPA 關稅後的 10% 暫時關稅。歐日韓上限 15%、中國可能 20%；台灣稅率未定，半導體是否涵蓋未說明。",src:[["科技新報轉載 MoneyDJ",S.tnTariff],["Bloomberg",S.bbgTariff],["The Private Banker",S.lpbTariff]],rumor:true},
+ {d:"2026-11-24",label:"11/24",pol:"neg",cat:"市場",t:"復職行情只撐一天：輝達跌 5.86%、費半跌 7.88%",p:"WSJ、彭博報導美國擬對中國、歐盟等 16 個經濟體加徵關稅，市場同時押注 12 月升息；美光跌 11%、台積電 ADR 跌 3.96%。道瓊逆勢漲 0.85% 站回 5 萬點。",src:[["動區動趨",S.block25],["ETtoday",S.ett24us],["Bloomberg",S.bbgTariff]]},
+ {d:"2026-11-24",label:"11/24",pol:"neg",cat:"融資",t:"CoreWeave 跌 13%，2031 年債殖利率逾 17%；Anthropic 跌破 IPO 價",p:"CoreWeave 5 年期 CDS 仍在 1,200 bp 以上，Oracle、Meta、亞馬遜與輝達利差同步擴大；Anthropic 收 81.90 美元，低於 83 美元承銷價。",src:[["Superpower Daily 引 CNBC",S.cwSpd],["Fox News 直播",S.foxLive24]]},
+ {d:"2026-11-24",label:"11/24",pol:"neg",cat:"放空",t:"Burry：輝達空單論點「仍完全有效」",p:"他說復職只是「precarious normal」（不穩的常態），同時加碼京東、騰訊、比亞迪。未揭露部位規模。",src:[["Stocktwits",S.burry24]]},
+ {d:"2026-11-23",label:"11/23",pol:"neg",cat:"言論",t:"川普 CNBC 專訪：兩年後晶片要付 200% 關稅，再批台灣「偷走」晶片生意",p:"稱台灣晶片業者「全都在美國蓋廠」，點名台積電魏哲家。未說明涵蓋哪些晶片或國家、法源與時程；台灣媒體 11/25 晨間大量報導，與 301 關稅傳聞一起壓抑台股。",src:[["風傳媒","https://www.storm.mg/article/11184841"],["ETtoday","https://www.ettoday.net/news/20261125/3277956.htm"]]},
+ {d:"2026-11-24",label:"11/24",pol:"neu",cat:"言論",t:"川普向《紐約郵報》：必要時願特赦黃仁勳，入股輝達「可能還不算太晚」",p:"他認為應該用不到特赦，並要黃仁勳在國會說實話、不要援引第五修正案。美國政府入股輝達的說法未有具體方案。",src:[["Yahoo Finance 引 Investing.com","https://finance.yahoo.com/markets/stocks/articles/nvidia-shares-fall-5-premarket-101944403.html"],["Unbiased Headlines","https://unbiasedheadlines.com/article/trump-says-he-would-pardon-huang-as-nvidia-closes-down-about-6-and-huang-tells"]]},
+ {d:"2026-11-24",label:"11/24",pol:"neu",cat:"調查",t:"《紐時》：情報官員向國會幕僚簡報，黃樂丈夫康偉才是更核心人物",p:"FBI、CIA、ODNI 官員稱沒有證據顯示中國國安部指使黃樂接近黃仁勳，但未否認她在交往期間向國安部回報；最敏感情報與一份 2026/3/30 機密文件未在簡報中提供，兩院情報委員會已要求調閱。",src:[["中時新聞網引《紐時》","https://www.chinatimes.com/realtimenews/20261125004092-260408"]],rumor:true},
+ {d:"2026-11-25",label:"11/25 台北",pol:"neg",cat:"市場",t:"台股盤中重挫 3,440 點、終場跌 1,926.92 點（−4.80%）收 38,195.43 點",p:"盤中跌點為史上第二大、收盤跌點為史上第六大，成交 1.19 兆元；台積電盤中一度跌至 2,020 元，收 2,150 元（−3.59%），鴻海收 206.5 元。主因是台灣列入 301 加稅名單，另有升息預期、AI 融資疑慮與外資調節。最低 36,681.90 點，前一天漲幅全數回吐；台積電一度跌 9.42% 至 2,020 元，鴻海、聯發科、日月光投控、廣達跌停；10:20 約 392 檔觸跌停。台灣列在 301 調查名單，但尚未決定是否加稅。",src:[["中央社","https://www.cna.com.tw/news/afe/202611250138.aspx"],["ETtoday 收盤","https://finance.ettoday.net/news/3278250"],["ETtoday",S.ett25],["動區動趨",S.block25],["經濟日報",S.udn25],["TVBS",S.tvbs25]]},
+ {d:"2026-11-25",label:"11/25 台北",pol:"neg",cat:"市場",t:"日韓半導體同步重挫",p:"Kospi 開盤急跌觸發賣方 sidecar，三星跌 6.71%、SK 海力士跌 6.56%；Advantest 跌 12.3%、東京威力跌 10.9%、軟銀跌 10%，日經一度跌 2.8%。",src:[["中央日報",S.kjd25],["BigGo Finance",S.biggoJP]]},
+ {d:"2026-11-20",label:"11/20",pol:"pos",cat:"放空",t:"Burry 復職前砍掉 75% 輝達賣權，並出清半導體 ETF 賣權",p:"11/20 在 Substack 揭露先賣出一半賣權、之後再減 25%，保留約四分之一賣權與少量遠期價外買權避險；11/23 復職後仍在 X 批評輝達「更軟弱、更卑躬屈膝」。",src:[["TheStreet",S.burryTS],["Seeking Alpha",S.burrySA]]},
+ {d:"2026-11-24",label:"11/24",pol:"pos",cat:"政治",t:"中國把暫停對美鎵、鍺、銻出口禁令延長到 2027/1/27",p:"路透報導，中國商務部宣布原 11/27 到期的暫停措施延長兩個月，石墨的最終用途審查也一併延後，等於把美中休戰再往後推。",src:[["Media Selangor 引路透",S.gaGe]]},
+ {d:"2026-11-24",label:"11/24",pol:"neu",cat:"調查",t:"新加坡總理黃循財：對黃樂「沒有進一步起訴的基礎」，Megaspeed 調查持續",p:"他說晶片從未進入新加坡，美方尚未提供新加坡要求的全部資料，特別是核對最終使用者的文件；新加坡無法調查晶片轉運所經的第三國。",src:[["Malay Mail",S.sgWong]]},
+ {d:"2026-11-24",label:"11/24",pol:"pos",cat:"市場",t:"Dell 第三季 AI 伺服器新訂單 602 億美元，積壓訂單 1,323 億",p:"營收 549 億美元、年增 103%，第三度上修全年財測；稱需求遠超供給，2027 年缺口可能比 2026 年更大。對鴻海、廣達、緯創、英業達等組裝廠是需求面的佐證，但 Dell 股價 11/25 因毛利率壓力下跌。",src:[["Dell 新聞稿",S.dellIR],["工商時報",S.ctDell]]},
+ {d:"2026-11-25",label:"11/25",pol:"neu",cat:"政治",t:"USTR 公布 301「產能過剩」提案：台灣最高 15%、不疊加，半導體豁免",p:"16 個調查中 14 個做出肯定裁定。中國最高 20%（替代稅率 40%），歐盟、日本 15%，韓國、台灣最高 15%（替代稅率最高 25%），東南亞多國 18%。中國以外均豁免半導體與 232 品項；尚無生效日，2027/1/5 截止書面意見、1/25 起公聽會。行政院稱台灣列最低級別，有信心維持 15% 不疊加。",src:[["Global Trade & Sanctions Law",S.gtsl301],["Holland & Knight",S.hk301],["鉅亨網",S.cnyes301],["自由財經",S.ltn301]]},
+ {d:"2026-11-25",label:"11/25",pol:"neg",cat:"融資",t:"標普把輝達 AA 評等列入負向觀察，可能 90 天內降一級",p:"理由包括部分董事任期過長影響獨立性、對執行長監督不足、缺乏接班計畫，以及過去揭露可能低估中國曝險或涉及出口違規；治理評估由「正面」降為「中性」，但稱競爭地位與財務未變。穆迪同日維持 Aa1、展望穩定。",src:[["investingLive",S.spIL],["Investing.com 引路透",S.spInv]]},
+ {d:"2026-11-25",label:"11/25",pol:"neg",cat:"政治",t:"貝森特設的 10 天期限到期，未見輝達公開答覆",p:"截至美東 11/25 下午 2:30，輝達新聞室與 SEC 都沒有新公告或 8-K，財政部也沒有相關聲明；輝達未說明是否已私下回覆。當時股價跌約 5%。",src:[["TECHi",S.techiDL]]},
+ {d:"2026-11-25",label:"11/25",pol:"pos",cat:"言論",t:"副總統范斯：黃仁勳「根本不需要特赦」，沒看到犯罪證據",p:"CBS 報導，他在俄亥俄州萊特－派特森空軍基地受訪時說，司法部與國安官員告訴他黃仁勳並未受聯邦調查。",src:[["聯合新聞網引 CBS",S.udnVance]]},
+ {d:"2026-11-25",label:"11/25",pol:"neg",cat:"融資",t:"AI 違約保險創新高：CoreWeave CDS 1,314 bp、Oracle 356 bp",p:"路透報導 CoreWeave 隱含 5 年違約機率約 68%；Oracle 創紀錄；軟銀 501 bp 為 2022 年 10 月以來最高；Alphabet 利差也創紀錄。同日美國 10 月核心 PCE 年增 3.3%，CME 期貨隱含 12 月升息機率約 98%。",src:[["Superpower Daily 引路透",S.cdsSpd],["Disruption Banking",S.cdsDB],["Yahoo Finance",S.yfUS25]]},
+ {d:"2026-11-25",label:"11/25",pol:"neg",cat:"公司",t:"Business Insider：黃仁勳對同事說他「不相信接班計畫」",p:"報導稱是在復職隔天說的；標普同日把缺乏接班計畫列為負向觀察理由之一。轉述來源為 AI 彙整網站，原文細節待確認。",src:[["PiQ 引 Business Insider",S.piqSucc]],rumor:true},
+ {d:"2026-11-26",label:"11/26",pol:"neg",cat:"市場",t:"FT：輝達要求戴爾、美超微暫停對馬來西亞、新加坡、泰國、印尼出貨 AI 伺服器",p:"知情人士稱輝達不讓待出貨訂單離開工廠，以配合 11/19 生效的商務部新規；暫停多久未定，雲端業者反映新規「沒有執行指引」。日經亞洲另稱至少兩家伺服器夥伴已停貨、一家暫停接東南亞新單。新加坡 Aolani 租算力給字節跳動的約 5 億美元貸款遭銀行暫停。輝達 2025 年經新加坡子公司認列營收 1,040 億美元（含部分台灣與中國帳單）。報導未點名台廠；輝達未回應。",src:[["Malay Mail 轉載 FT",S.ftSEA],["TechCrunch 引 WSJ",S.tcSEA],["中時新聞網",S.ctSEA],["VOCO",S.vocoSEA]],rumor:true},
+ {d:"2026-11-25",label:"11/25",pol:"neg",cat:"言論",t:"律師評論者 Jay Kuo：黃仁勳在國會可能援引第五修正案",p:"他認為政府稱黃仁勳「沒事」並非來自完整調查，刑責取決於他對晶片經 Megaspeed 轉往中國知道多少，稱職的辯護律師可能建議他在國會保持沉默；這與川普要他「不要援引第五修正案」的說法相衝突。",src:[["Status Kuo",S.kuo]]},
+ {d:"2026-11-26",label:"11/26",pol:"pos",cat:"言論",t:"川普：掌握「大量資訊」，黃仁勳非國安威脅，回任是他的「第二任期」",p:"他在海湖莊園對記者說，自己與其他官員在幕後推動黃仁勳復職，對美國與全世界是好事；被問到依據時只說有「大量資訊」，未說明細節，也未提任何復職條件。他說復職後尚未與黃仁勳通話。",src:[["鉅亨網",S.cnyesTrump27],["聯合新聞網引中央社",S.udnTrump27],["Bloomberg",S.bbgTrump27]]},
+ {d:"2026-11-25",label:"11/25",pol:"neg",cat:"調查",t:"CBS 調查：輝達把先進晶片賣給陸資控制的美國公司 RiCloud AI、Aivres",p:"RiCloud AI 母公司為港股裕興科技，成立 10 週內取得輝達優先夥伴資格，今年與一家台灣掛牌公司簽 1.2 億美元合約出租 300 台 B300 伺服器；《紐時》數據稱原浪潮美國子公司 Aivres 2024/4～2026/2 出口至少 56 億美元高科技產品到東南亞，約 30 億含 Blackwell。美方未指控兩家違法，輝達未回應背景審查問題。",src:[["聯合新聞網引 CBS、《紐時》",S.udnCBS]]},
+ {d:"2026-11-25",label:"11/25",pol:"neg",cat:"調查",t:"CBS：美情報指中國國安部可能監控黃樂，Rubio 機密備忘錄曾呈川普",p:"官員稱至少自 2025 年春天就掌握黃樂與一名國安部官員接觸，但沒有證據顯示她被指派蒐集黃仁勳情報或交出高價值情報；國會情報委員會幕僚未獲該備忘錄。中方否認黃樂是間諜。",src:[["The Tribune 轉 ANI／CBS",S.tribCBS]],rumor:true},
+ {d:"2026-11-25",label:"11/25",pol:"neg",cat:"融資",t:"CoreWeave CDS 單日跳升 209 bp 至約 1,534 bp，創紀錄單日增幅",p:"ICE 數據，隱含 5 年違約機率逾 70%；2031 年債殖利率約 18%；輝達、Google、Oracle、SpaceX 的 CDS 同日創新高。S&P Global 同日數字為 1,314 bp，資料商不同。CoreWeave 另以 Meta 算力合約與 GPU 擔保，洽談約 45 億美元、利率約 7% 的貸款。",src:[["KuCoin 轉火星財經",S.cdsICE],["StockAnalysis 引彭博",S.saCW]]},
+ {d:"2026-11-25",label:"11/25",pol:"pos",cat:"放空",t:"Burry：「現在不是放空輝達的時候」，接近 200 美元才會再空",p:"他在 Substack 說賣權太貴、AI 長期仍悲觀；11/20 買的遠期深度價外買權已翻倍，約 25% 資產為現金，已出清那斯達克 100 賣權。",src:[["Seoul Economic Daily",S.sedBurry]]},
+ {d:"2026-11-26",label:"11/26",pol:"neg",cat:"市場",t:"CNBC：晶片賣方要求新興雲端商完全不得把算力租給中國企業",p:"兩名知情人士稱，比輝達自訂「出租給中企不超過 50%」的門檻更嚴；11/19 新規生效後數千顆原供中國客戶的 B300 被轉售，B300 租價一個月跌約 7%。USTR 葛里爾稱商務部新規是為堵住東南亞走私與境外資料中心遠端存取；中國揚言反制。輝達與商務部未回應。",src:[["TNW 引 CNBC",S.tnwNeo],["中央社",S.cnaNeo]],rumor:true},
+ {d:"2026-11-27",label:"11/27 台北",pol:"neg",cat:"市場",t:"《紐時》證實輝達暫停對東南亞四國部分資料中心出貨，稱屬暫時性",p:"兩名知情人士稱，商務部新規仍在審視中，業界在等政府說明許可申請方式，恢復時間未定；戴爾、美超微受影響，美國本土資料中心客戶看來不受影響，馬來西亞衝擊最大。阿里巴巴、騰訊、字節跳動是當地需求主力。",src:[["中時新聞網引《紐時》",S.ctNYT]],rumor:true},
+ {d:"2026-11-27",label:"11/27 台北",pol:"pos",cat:"市場",t:"鴻海、英業達、緯穎、仁寶、技嘉：目前未受東南亞停貨影響",p:"鴻海與英業達稱 AI 伺服器主要出貨北美雲端客戶；仁寶稱第四季伺服器訂單與出貨穩健；技嘉維持法說會展望。業界評估影響主要在出貨流程與合規成本，東南亞占主要 ODM 出貨比重很小，尚未看到實質需求受衝擊。當日緯穎漲 6.37%、鴻海漲 1.15%。",src:[["MoneyDJ",S.mdjTW]]},
+ {d:"2026-11-27",label:"11/27 台北",pol:"pos",cat:"言論",t:"玉山投信廖炳焜：這波修正來自評價面，CSP 未下修資本支出就仍看多",p:"他預期 12 月仍高波動，風險包括升息機率升溫、新興雲端商融資與 AI 企業信用壓力、301 關稅；同場的葉家榮認為台股本益比約 13～14 倍、4 萬點有支撐。外資 11 月連 10 日賣超逾 5,000 億元。",src:[["經濟日報",S.udnLiao]]},
+ {d:"2026-11-27",label:"11/27",pol:"neg",cat:"調查",t:"彭博：技嘉組裝的 GB300 機櫃現身與黃樂有關的上海資料中心",p:"依中國企業送交監管機關的貸款文件：上海朔耀以一套 GB300 NVL72 機櫃（72 顆 Blackwell Ultra）抵押，向上海科創銀行借 9,600 萬元人民幣；上海科展向國營融資租賃公司借 9,000 萬元，文件列出同一資料中心另有 GB200 伺服器與 32 台 H200 伺服器。彭博以保固資料庫序號追到台灣技嘉；技嘉稱交易均遵守法規，但不透露原始買家與出貨時間。朔耀稱是 Megaspeed 服務商；科展母公司據財新為黃樂控制；專案總裁康偉據報為黃樂伴侶。晶片如何進入中國不明，彭博未發現 Megaspeed 轉運的證據；輝達未回應。這與黃仁勳先前稱 Blackwell 機櫃太大、難以走私的說法相左，是首份 Blackwell 在中國資料中心的文件證據。",src:[["Yahoo Finance 轉載彭博",S.yfBW],["中央日報",S.kjdBW],["中時新聞網",S.ctBW],["科技新報",S.tnBW]]},
+ {d:"2026-11-27",label:"11/27",pol:"neu",cat:"市場",t:"黑五半日市：費半大漲 4.69%，輝達只漲 0.80%",p:"費半收 9,186.71 點，道瓊、標普、那斯達克分別漲 1.18%、1.60%、2.31%，三大指數週線漲約 5.5%～6.7%；美光 +7.6%、超微 +4.56%、博通 +3.82%，日月光 ADR +6.27%、台積電 ADR +3.21%。輝達開盤漲約 2% 後一度翻黑，收 150.49 美元，市場歸因彭博上海 Blackwell 報導。台指期夜盤收跌 197 點至 39,153 點。",src:[["FTNN",S.ftnn27],["BigGo Finance",S.biggo27],["Miltonberg Edge",S.mbe27]]},
+ {d:"2026-11-26",label:"11/26",pol:"neg",cat:"政治",t:"WSJ：BIS 新規適用既有租算力業務，美方增派海外出口執法人員",p:"境外擁有輝達硬體的業者租算力給中國企業，須在 90 天內取得許可、約明年 2 月底前未獲准就得終止客戶，否則可能面臨罰款、刑責或列入黑名單；美方官員稱不是要阻擋合法業務。駐外追查晶片走私人員從 2025 年全球 8 人（東南亞 1 人）增到年底 20 人，國會若通過預算明年底可達 65 人。新加坡副總理顏金勇稱正檢討程序，並說輝達停止對新加坡出貨一事未獲證實。",src:[["聯合報引 WSJ、CNBC",S.udnBIS],["24/7 Wall St.",S.wall247SEA]]},
+ {d:"2026-11-27",label:"11/27",pol:"neu",cat:"言論",t:"Wedbush 分析師 Ives：黃仁勳下週赴華府「肩負整個科技業的重擔」",p:"他在週五報告中說，亞洲出口管制收緊對輝達的影響「可控，最多 15%～20% 營收」，主要風險是對中管制加嚴、補漏洞與國會對大型科技與 AI 業的審查升溫。",src:[["星島日報引 Business Insider",S.stIves]]},
+ {d:"2026-11-28",label:"11/28",pol:"neg",cat:"政治",t:"《紐時》：川普力挺黃仁勳、示好習近平，共和黨鷹派錯愕；柯頓稱國會「無論如何」都會通過新晶片出口限制",p:"前眾議長金瑞契批評讓黃仁勳重掌輝達是「極其錯誤的決定」；參議員柯頓稱婚外情只是「冰山一角」。報導稱白宮近日宣布填補監管漏洞，國會最快下月可能表決《MATCH 法案》。喬治城大學麥艾文認為期中選舉失利削弱川普黨內影響力，民主黨明年 1 月掌控兩院後可能追查此案；約翰霍普金斯大學白潔曦則警告以醜聞作為政策依據可能「矯枉過正」。",src:[["中時新聞網引《紐時》",S.ctHawks]]},
+ {d:"2026-11-24",label:"11/24",pol:"neu",cat:"公司",t:"GTC 華府主題演講改由副總裁 Ian Buck 主講，輝達未說明黃仁勳是否出席",p:"GTC 11/30～12/3 首度移師華府；原定黃仁勳 12/1 的主題演講與眾院閉門訪談同日，改由超大規模與高效能運算副總裁 Ian Buck 等四位主管主講，涵蓋基礎設施、資安、實體 AI、開放模型與代理。",src:[["AI Affairs",S.aiaGTC],["鉅亨網",S.cnyesGTC],["BigGo Finance",S.biggoGTC]]},
+ {d:"2026-11-27",label:"11/27",pol:"neu",cat:"政治",t:"白宮官員：川普 12/4 將出席台積電亞利桑那廠新階段活動並致詞",p:"USA Today 報導，活動標誌台積電鳳凰城廠區進入下一階段，該廠生產輝達 Blackwell 晶片；時間在黃仁勳參院公開作證隔天。報導未提黃仁勳或台積電高層是否出席。",src:[["Yahoo News 轉載 USA Today",S.usatTSMC]]},
+ {d:"2026-11-29",label:"11/29",pol:"neg",cat:"政治",t:"共和黨眾議員 McCaul：川普介入復職「史無前例」，黃仁勳的作為「是國安風險」",p:"這位眾院外委會前主席、12/1 閉門訪談委員會成員在 ABC《This Week》說，總統有行政權這麼做，但他「不認為恰當」，自己也不會讓黃仁勳復職；他另提到黃仁勳應落實「了解客戶」。是復職後第一位公開反對的共和黨國安派重量級議員。",src:[["HuffPost via Yahoo",S.hpMcCaul],["AOL 引 ABC",S.aolMcCaul]]},
+ {d:"2026-11-29",label:"11/29",pol:"pos",cat:"言論",t:"川普：黃仁勳是「天才」，像貝比魯斯；Blackwell 不給中國與俄羅斯",p:"他在白宮南草坪受訪說聽證會「會很有意思」，復職後尚未與黃仁勳通話。ETtoday 引 Fox News 貼文稱川普另說輝達「很快推出兩款讓 Blackwell 過時的新品」，英文逐字稿整理未見此句，待確認。",src:[["GSM Global News",S.gsmWH29],["ETtoday",S.ettTrump29]]},
+ {d:"2026-11-29",label:"11/29",pol:"neu",cat:"公司",t:"《華郵》：黃仁勳延攬多家事務所與遊說團隊備戰國會，部分與民主黨關係密切",p:"知新聞整理稱 Paul Weiss 由 Melinda Haag、Walter Brown 帶隊；據知情人士，曾任舒默法律顧問的 Joshua Levy（LevyFirestone Muse）也協助，輝達另曾接觸前司法部長 Loretta Lynch。民主黨 1 月將掌控兩院。",src:[["Political Wire 摘錄《華郵》",S.pwWaPo],["知新聞",S.knewsLaw]]},
+ {d:"2026-11-30",label:"11/30 台北",pol:"pos",cat:"市場",t:"台股選後大漲 1,811.47 點收 41,119.55 點，站回 4 萬點與年線",p:"成交 9,955.97 億元，三大法人轉為買超；台積電收 2,280 元（+4.59%），世芯-KY、智邦、南亞科及多檔光通訊、PCB 股漲停。推升因素為美股黑五費半 +4.69%、九合一選舉落幕與 MSCI 調整收盤生效；11 月台股單月仍重挫 4,092 點。",src:[["經濟日報",S.udn30close],["鉅亨網 11:24",S.cnyesTW30],["中央社",S.cnaTW30]]},
+ {d:"2026-11-28",label:"11/28",pol:"neu",cat:"政治",t:"Punchbowl：黃仁勳 12/3 下午將與參院銀行委員會共和黨議員會面",p:"彭博法律新聞引 Punchbowl，會面訂在 12/3 下午 2 點，其他「關鍵業界人士」也會出席；同日黃仁勳是該委員會公開聽證會唯一證人。會面內容未公開。",src:[["Bloomberg Law 引 Punchbowl",S.blawPB],["FinancialJuice",S.fjPB]]},
+ {d:"2026-11-29",label:"11/29 台北",pol:"neg",cat:"調查",t:"技嘉深夜發重訊：上海 GB300 為 2025 年底出貨馬來西亞客戶的樣本機",p:"技嘉稱出貨前已取得出口許可、做過 KYC，客戶簽有不得轉運與不得出租給中資的保證；正向客戶追查流向，若違約將停止供貨。國科會主委吳誠文同晚表示政府會配合美方要求、遵守國際規範，細節由經濟部說明；政府尚未宣布加嚴管制。",src:[["中央社",S.cnaGiga],["Yahoo 新聞（國科會）",S.yGigaGov]]},
+ {d:"2026-11-30",label:"11/30 台北",pol:"neg",cat:"市場",t:"危險觀察指標：技嘉逆勢收跌 3.84% 至 263 元",p:"大盤漲 4.61% 之際，技嘉盤中跌近 6%。說明會上發言人劉文忠稱無法證實序號出現在上海，「沒有人知道」為何出現在當地；客戶營收占比為個位數，之後仍有少量出貨給同一客戶；尚未接到美方或台灣檢調聯繫，並否認介紹黃仁勳與黃樂認識。東南亞占技嘉出貨約 22%～25%，美方新規可能延長交期。11 月以來三大法人賣超技嘉 5,007 張（至 11/27）。",src:[["中央社",S.cnaGiga],["TVBS",S.tvbsGiga],["工商時報",S.cteeGiga],["鉅亨網報價","https://www.cnyes.com/twstock/2376"]]}
+];
+
+const POL = {pos:"利多",neg:"利空",neu:"中性"};
+let fPol="all", fCat="all";
+
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function card(e){
+  const src = e.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join("、");
+  return `<article class="card ${e.pol}"><div class="tag"><span class="pill ${e.pol}">${POL[e.pol]}</span><span>${esc(e.cat)}</span>${e.rumor?'<span>· 傳聞／待證實</span>':''}</div><h3>${esc(e.t)}</h3><p>${esc(e.p)}</p><div class="src">來源：${src}</div></article>`;
+}
+function render(){
+  const list = E.map((e,i)=>({e,i})).filter(({e})=>(fPol==="all"||e.pol===fPol)&&(fCat==="all"||e.cat===fCat)).sort((a,b)=>b.e.d.localeCompare(a.e.d)||b.i-a.i).map(o=>o.e);
+  const days = [];
+  for(const e of list){
+    let g = days.find(x=>x.label===e.label);
+    if(!g){g={label:e.label,sub:e.sub,items:[]};days.push(g);}
+    g.items.push(e);
+  }
+  document.getElementById("tl").innerHTML = days.map(g=>{
+    const neg=g.items.filter(e=>e.pol==="neg").map(card).join("");
+    const pos=g.items.filter(e=>e.pol==="pos").map(card).join("");
+    const neu=g.items.filter(e=>e.pol==="neu").map(card).join("");
+    return `<div class="day"><div class="neg-col">${neg}</div><div class="axis"><span class="date">${esc(g.label)}${g.sub?`<small>${esc(g.sub)}</small>`:""}</span></div><div class="pos-col">${pos}</div>${neu?`<div class="neu-row">${neu}</div>`:""}</div>`;
+  }).join("") || '<p class="note">這個篩選條件下沒有事件。</p>';
+  const p=list.filter(e=>e.pol==="pos").length, n=list.filter(e=>e.pol==="neg").length, u=list.length-p-n;
+  document.getElementById("count").textContent = `目前顯示 ${list.length} 則：利多 ${p}、利空 ${n}、中性 ${u}`;
+}
+document.querySelectorAll(".controls button").forEach(b=>b.addEventListener("click",()=>{
+  if(b.dataset.pol){fPol=b.dataset.pol;document.querySelectorAll("[data-pol]").forEach(x=>x.setAttribute("aria-pressed",x===b));}
+  if(b.dataset.cat){fCat=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed",x===b));}
+  render();
+}));
+render();
+
+// price anchors chart
+(function(){
+  const pts=[["2026-10-28",215.38,"10/28",false],["2026-11-11",173.73,"11/11",false],["2026-11-12",166.19,"11/12",true],["2026-11-20",125.53,"11/20",false],["2026-11-23",165.05,"11/23",true],["2026-11-24",155.38,"11/24",false],["2026-11-25",149.30,"11/25",false],["2026-11-27",150.49,"11/27",false]];
+  const ev=[["2026-11-08","承認婚外情"],["2026-11-17","財報"]];
+  const W=720,H=260,L=52,R=24,T=20,B=40;
+  const t0=Date.parse("2026-10-26"),t1=Date.parse("2026-11-30");
+  const x=d=>L+(Date.parse(d)-t0)/(t1-t0)*(W-L-R);
+  const y=v=>T+(230-v)/(230-110)*(H-T-B);
+  let s="";
+  for(const v of [120,150,180,210]){s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;}
+  for(const [d,l] of ev){s+=`<line x1="${x(d)}" x2="${x(d)}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="2 3" stroke-width="1"/><text x="${x(d)+4}" y="${T+10}" font-size="10" fill="var(--muted)">${l}</text>`;}
+  const shade=`<rect x="${x("2026-11-12")}" y="${T}" width="${x("2026-11-23")-x("2026-11-12")}" height="${H-T-B}" fill="var(--neg-soft)" opacity=".6"/><text x="${(x("2026-11-12")+x("2026-11-23"))/2}" y="${T+26}" text-anchor="middle" font-size="11" fill="var(--neg)">黃仁勳離任 11 天</text>`;
+  const path=pts.map((p,i)=>(i?"L":"M")+x(p[0]).toFixed(1)+" "+y(p[1]).toFixed(1)).join(" ");
+  let dots="";
+  pts.forEach((p,i)=>{
+    const c = (i===4||i===7)?"var(--pos)":(i>=5?"var(--neg)":"var(--fg)");
+    dots+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="5" fill="${p[3]?'var(--surface)':c}" stroke="${c}" stroke-width="2"/>`;
+    const up = i!==3 && i!==2 && i!==6;
+    const anc = (i===1||i===4||i===7)?"end":((i===2||i===5||i===6)?"start":"middle");
+    const dx = (i===1||i===4||i===7)?-6:((i===2||i===5||i===6)?6:0);
+    dots+=i===7?`<text x="${x(p[0])+9}" y="${y(p[1])+4}" text-anchor="start" font-size="12" font-weight="600" fill="${c}">${p[1].toFixed(2)}</text>`:`<text x="${x(p[0])+dx}" y="${y(p[1])+(up?-12:22)}" text-anchor="${anc}" font-size="12" font-weight="600" fill="${c}">${p[3]?"≈":""}${p[1].toFixed(2)}</text>`;
+    if(i!==5&&i!==6) dots+=`<text x="${x(p[0])+(i===7?14:(i===4?0:dx))}" y="${H-B+18}" text-anchor="${i===4?"middle":anc}" font-size="11" fill="var(--muted)">${i===7?"11/24–27":p[2]}</text>`;
+  });
+  s = shade + s + `<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>` + dots +
+      `<text x="${W-R}" y="${H-6}" text-anchor="end" font-size="10" fill="var(--muted)">空心點＝依漲跌幅推算</text>`;
+  document.getElementById("price").innerHTML=s;
+})();
+
+// index normalized chart (10/28 = 100)
+(function(){
+  const S=[
+    {k:"道瓊",c:"var(--s-dow)",p:[["2026-10-28",100],["2026-11-12",99.66],["2026-11-20",91.75],["2026-11-23",94.51],["2026-11-24",95.32],["2026-11-25",95.63],["2026-11-27",96.76]]},
+    {k:"標普 500",c:"var(--s-spx)",p:[["2026-10-28",100],["2026-11-12",98.04],["2026-11-20",89.24],["2026-11-23",93.46],["2026-11-24",92.99],["2026-11-25",92.75],["2026-11-27",94.23]]},
+    {k:"那斯達克",c:"var(--s-ndq)",p:[["2026-10-28",100],["2026-11-12",95.54],["2026-11-20",85.19],["2026-11-23",90.73],["2026-11-24",89.39],["2026-11-25",88.84],["2026-11-27",90.88]]},
+    {k:"台股加權",c:"var(--s-tw)",p:[["2026-10-28",100],["2026-11-12",91.62],["2026-11-13",92.86],["2026-11-16",87.25],["2026-11-20",76.61],["2026-11-23",78.27],["2026-11-24",85.30],["2026-11-25",81.21],["2026-11-26",83.24],["2026-11-27",83.57],["2026-11-30",87.42]]}
+  ];
+  const W=720,H=280,L=44,R=104,T=16,B=36;
+  const t0=Date.parse("2026-10-26"),t1=Date.parse("2026-12-01");
+  const x=d=>L+(Date.parse(d)-t0)/(t1-t0)*(W-L-R);
+  const y0=72,y1=102;
+  const y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  let s="";
+  for(const v of [75,80,85,90,95,100]){s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="${v===100?1.5:1}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;}
+  s+=`<rect x="${x("2026-11-12")}" y="${T}" width="${x("2026-11-23")-x("2026-11-12")}" height="${H-T-B}" fill="var(--neg-soft)" opacity=".5"/>`;
+  for(const [d,l] of [["2026-10-28","10/28"],["2026-11-12","11/12"],["2026-11-20","11/20"],["2026-11-24","11/24"]]){s+=`<text x="${x(d)}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="var(--muted)">${l}</text>`;}
+  const ends=S.map(se=>{const q=se.p[se.p.length-1];return {se,yy:y(q[1]),xx:x(q[0])};}).sort((a,b)=>a.yy-b.yy);
+  for(let i=1;i<ends.length;i++){if(ends[i].yy-ends[i-1].yy<14)ends[i].yy=ends[i-1].yy+14;}
+  for(const se of S){
+    const d=se.p.map((q,i)=>(i?"L":"M")+x(q[0]).toFixed(1)+" "+y(q[1]).toFixed(1)).join(" ");
+    s+=`<path d="${d}" fill="none" stroke="${se.c}" stroke-width="2"/>`;
+    for(const q of se.p){s+=`<circle cx="${x(q[0])}" cy="${y(q[1])}" r="3" fill="${se.c}"/>`;}
+  }
+  for(const e of ends){const last=e.se.p[e.se.p.length-1][1];s+=`<text x="${W-R+8}" y="${e.yy+4}" font-size="11.5" font-weight="600" fill="${e.se.c}">${e.se.k} ${last.toFixed(1)}</text>`;}
+  document.getElementById("idxchart").innerHTML=s;
+})();
+</script>
+<script>
+(function(){
+document.querySelectorAll(".chartbox,.tablebox").forEach(box=>{
+  const bar=document.createElement("div");bar.className="sbar";bar.setAttribute("aria-hidden","true");
+  const th=document.createElement("i");bar.appendChild(th);
+  const hint=document.createElement("p");hint.className="sbar-hint";hint.textContent="← 左右滑動看完整內容 →";
+  box.before(hint,bar);
+  function upd(){
+    const sw=box.scrollWidth,cw=box.clientWidth,over=sw>cw+1;
+    bar.hidden=!over;hint.hidden=!over;if(!over)return;
+    const w=Math.max(28,bar.clientWidth*cw/sw);
+    th.style.width=w+"px";
+    th.style.transform="translateX("+((bar.clientWidth-w)*box.scrollLeft/(sw-cw))+"px)";
+  }
+  box.addEventListener("scroll",upd,{passive:true});
+  window.addEventListener("resize",upd);
+  let drag=null;
+  bar.addEventListener("pointerdown",e=>{
+    const r=bar.getBoundingClientRect(),w=th.offsetWidth;
+    if(e.target!==th){box.scrollLeft=(e.clientX-r.left-w/2)/(r.width-w)*(box.scrollWidth-box.clientWidth);}
+    drag={x:e.clientX,s:box.scrollLeft};bar.setPointerCapture(e.pointerId);
+  });
+  bar.addEventListener("pointermove",e=>{if(!drag)return;const r=bar.getBoundingClientRect(),w=th.offsetWidth;
+    box.scrollLeft=drag.s+(e.clientX-drag.x)/(r.width-w)*(box.scrollWidth-box.clientWidth);});
+  bar.addEventListener("pointerup",()=>drag=null);bar.addEventListener("pointercancel",()=>drag=null);
+  upd();setTimeout(upd,300);
+});
+})();
+</script>
+<button type="button" class="totop" id="totop" aria-label="回到頂部">↑ 回到頂部</button>
+<script>
+(function(){const b=document.getElementById("totop");if(!b)return;
+const f=()=>b.classList.toggle("show",window.scrollY>500);
+window.addEventListener("scroll",f,{passive:true});f();
+b.addEventListener("click",()=>{const r=window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:0,behavior:r?"auto":"smooth"});});})();
+</script>
+</body></html>

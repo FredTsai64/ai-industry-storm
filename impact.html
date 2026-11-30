@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>輝達風暴：產業與融資影響</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: 中軸時間線，左欄利空、右欄利多（台股慣例：紅漲綠跌），手機收成單欄 */
+:root{
+  --bg:#f5f6f4; --surface:#ffffff; --fg:#1b1f22; --muted:#5e666c; --line:#d5dad6;
+  --pos:#c4302b; --pos-soft:#fbe9e7; --neg:#17845a; --neg-soft:#e3f3ea; --neu:#6b7280; --neu-soft:#eceff1;
+  --ink:#24456b;
+  --f-display:"Noto Serif TC","Songti TC",serif; --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121517; --surface:#1b1f22; --fg:#e6e9ea; --muted:#9aa3a8; --line:#2f363a;
+  --pos:#f06a5f; --pos-soft:#3a1f1d; --neg:#4cc58f; --neg-soft:#16301f; --neu:#a3abb1; --neu-soft:#262b2e; --ink:#8fb3dc; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121517; --surface:#1b1f22; --fg:#e6e9ea; --muted:#9aa3a8; --line:#2f363a;
+  --pos:#f06a5f; --pos-soft:#3a1f1d; --neg:#4cc58f; --neg-soft:#16301f; --neu:#a3abb1; --neu-soft:#262b2e; --ink:#8fb3dc; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4.4vw,40px);line-height:1.2;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-size:20px;margin:0 0 8px}
+.lead{color:var(--muted);max-width:none;margin:6px 0 0}
+.meta{font-family:var(--f-mono);font-size:12px;color:var(--muted);letter-spacing:.04em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.chartbox{overflow-x:auto}
+svg text{font-family:var(--f-mono)}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tally div{border-left:3px solid var(--line);padding-left:10px}
+.tally b{display:block;font-family:var(--f-mono);font-size:22px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+.controls button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.controls button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.controls .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+/* timeline */
+.tl{display:flex;flex-direction:column;gap:22px}
+.day{display:grid;grid-template-columns:1fr 92px 1fr;gap:0 14px;align-items:start}
+.day .neg-col,.day .pos-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.day .neg-col{align-items:flex-end}
+.axis{position:relative;text-align:center;align-self:stretch}
+.axis::before{content:"";position:absolute;left:50%;top:0;bottom:-22px;width:2px;background:var(--line);transform:translateX(-50%)}
+.date{position:relative;display:inline-block;background:var(--bg);font-family:var(--f-mono);font-weight:600;font-size:13px;padding:2px 6px;border:1px solid var(--line);border-radius:6px}
+.date small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.neu-row{grid-column:1 / -1;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-width:460px;width:100%;min-width:0}
+.card.pos{border-left:4px solid var(--pos)} .card.neg{border-right:4px solid var(--neg)} .card.neu{border-top:3px solid var(--neu);max-width:520px}
+.card .tag{font-size:11px;letter-spacing:.06em;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;padding:0 7px;border-radius:999px;font-weight:700}
+.pill.pos{background:var(--pos-soft);color:var(--pos)} .pill.neg{background:var(--neg-soft);color:var(--neg)} .pill.neu{background:var(--neu-soft);color:var(--neu)}
+.card h3{font-size:15px;margin:4px 0 2px;line-height:1.45}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+.card .src{font-size:12px;margin-top:4px}
+.card .src a{color:var(--ink)}
+.quote{font-family:var(--f-display);color:var(--fg)}
+.upcoming td,.upcoming th{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+.upcoming th{font-size:12px;color:var(--muted);font-weight:500}
+.upcoming td:first-child{font-family:var(--f-mono);white-space:nowrap}
+.tablebox{overflow-x:auto}
+.note{font-size:12.5px;color:var(--muted)}
+.hidden-day{display:none}
+h3.sub{font-family:var(--f-display);font-size:16px;margin:18px 0 8px}
+.gtable td:first-child{font-family:var(--f-body);white-space:nowrap;color:var(--muted);font-size:13px}
+.gtable td{font-size:13.5px}
+.gtable{min-width:760px}
+.impacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.impacts .card{max-width:none}
+@media (max-width:720px){
+  .day{grid-template-columns:64px 1fr;gap:10px}
+  .axis{grid-row:1 / span 3;grid-column:1}
+  .day .neg-col,.day .pos-col{grid-column:2;align-items:stretch}
+  .neu-row{grid-column:2;justify-content:flex-start;margin-top:0}
+  .card{max-width:none}
+  .card.neg{border-right:1px solid var(--line);border-left:4px solid var(--neg)}
+}
+@media (prefers-reduced-motion:no-preference){.card{transition:opacity .2s}}
+
+.topnav{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.topnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;font-size:15px;font-weight:600;color:var(--ink);background:var(--surface);border:1.5px solid var(--ink);border-radius:10px;text-decoration:none;transition:background .15s,color .15s}
+.topnav a:hover{background:var(--ink);color:var(--surface)}
+.topnav a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.topnav a.go{background:var(--ink);color:var(--surface)}
+.topnav a.go:hover{opacity:.88}
+@media (max-width:720px){.topnav a{flex:1 1 calc(50% - 10px);justify-content:center;text-align:center;font-size:14px;padding:6px 10px}}
+.idx td,.idx th{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:top;white-space:nowrap}
+.idx th{font-size:12px;color:var(--muted);font-weight:500}
+.idx td:first-child,.idx th:first-child{text-align:left;font-family:var(--f-body)}
+.idx td{font-family:var(--f-mono)}
+.idx small{display:block;font-size:11.5px}
+.up{color:var(--pos)} .dn{color:var(--neg)}
+.chartbox,.tablebox{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chartbox::-webkit-scrollbar,.tablebox::-webkit-scrollbar{display:none}
+.sbar{position:relative;height:8px;margin:0 0 10px;background:var(--neu-soft);border-radius:999px;touch-action:none;cursor:pointer}
+.sbar[hidden]{display:none}
+.sbar i{position:absolute;top:0;bottom:0;left:0;background:var(--ink);border-radius:999px;min-width:28px;cursor:grab}
+.sbar i:active{cursor:grabbing}
+.sbar-hint{font-size:11.5px;color:var(--muted);text-align:right;margin:4px 0 4px}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:20;font:inherit;font-size:15px;font-weight:700;color:var(--surface);background:var(--ink);border:0;border-radius:10px;min-height:44px;padding:0 18px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.totop.show{opacity:1;pointer-events:auto;transform:none}
+.totop:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.watch td{font-size:13px;white-space:nowrap}
+.watch td.wtxt{white-space:normal;min-width:150px}
+.watch td.num{text-align:right;font-family:var(--f-mono)}
+.watch th.num{text-align:right}
+.watch{min-width:980px}
+
+.wfilter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.wfilter button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 14px;cursor:pointer}
+.wfilter button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.wgroup{margin:0 0 18px}
+.wgroup h3{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 8px;letter-spacing:.04em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tile{font:inherit;text-align:left;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:104px;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--ink);transform:translateY(-1px)}
+.tile:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tile .nm{font-weight:700;font-size:15px;line-height:1.3}
+.tile .cd{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);font-weight:400;margin-left:4px}
+.tile .big{font-family:var(--f-mono);font-size:20px;font-weight:600;line-height:1.2}
+.tile .big small{font-size:11px;color:var(--muted);font-weight:400;margin-left:4px;font-family:var(--f-body)}
+.tile .day{font-family:var(--f-mono);font-size:12px;display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px}
+.tile .lim,.dlg .lim{display:inline-block;white-space:nowrap;line-height:1.5}
+.tile .tg{display:flex;gap:4px;flex-wrap:wrap;margin-top:auto}
+.tile .tg span,.dlg .tg span{font-size:10.5px;padding:0 6px;border-radius:4px;background:var(--neu-soft);color:var(--muted);font-weight:600}
+.tile .tg span.b,.dlg .tg span.b{background:var(--ink);color:var(--surface)}
+dialog.dlg{border:1px solid var(--line);border-radius:12px;padding:0;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--surface);color:var(--fg)}
+dialog.dlg::backdrop{background:rgba(0,0,0,.45)}
+.dlg .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 8px;position:sticky;top:0;background:var(--surface)}
+.dlg h3{font-family:var(--f-display);font-size:22px;margin:0}
+.dlg .x{font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--ink);color:var(--ink);background:var(--surface);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+.dlg .bd{padding:0 18px 18px}
+.dlg dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0;font-size:14px}
+.dlg dt{color:var(--muted)}
+.dlg dd{margin:0}
+.dlg table{border-collapse:collapse;width:100%;margin-top:6px}
+.dlg td,.dlg th{padding:6px 8px;border-bottom:1px solid var(--line);font-size:13.5px;text-align:right;font-family:var(--f-mono)}
+.dlg th{font-family:var(--f-body);font-size:12px;color:var(--muted);font-weight:500}
+.dlg td:first-child,.dlg th:first-child{text-align:left;font-family:var(--f-body)}
+.lim{font-size:10.5px;font-weight:700;color:var(--pos);border:1px solid var(--pos);border-radius:4px;padding:0 3px;margin-left:4px}
+
+.idx{min-width:720px}
+.lim.dn{color:var(--neg);border-color:var(--neg)}
+</style>
+</head><body>
+<div class="wrap">
+  <header>
+    <div class="meta">截至 2026-11-27 收盤（台北時間） · 研究參考，非投資建議</div>
+    <h1>輝達風暴：產業與融資影響</h1>
+    <p class="lead">配合「輝達換帥風暴時間軸」閱讀。這一頁整理黃仁勳點名台廠的觀察名單、全球 AI 半導體供應鏈的股價反應、會留下來的結構性影響，以及 AI 融資與放空動態。紅色為對輝達有利，綠色為不利（台股紅漲綠跌慣例）。</p>
+    <nav class="topnav" aria-label="頁內導覽">
+      <a class="go" href="index.html">← 回到事件時間軸</a>
+      <a href="#h-watch">台廠觀察名單</a>
+      <a href="#h-global">全球 AI 半導體影響</a>
+      <a href="#h-struct">結構性影響</a>
+      <a href="#h-fin">AI 融資與放空動態</a>
+    </nav>
+  </header>
+
+  <section class="panel" aria-labelledby="h-watch">
+    <h2 id="h-watch">黃仁勳點名台廠觀察名單</h2>
+    <p class="lead" style="margin:0 0 12px">名單合併黃仁勳 2026 年來台的三個場合：5/28「兆元宴」受邀的供應鏈老闆、6/1 GTC Taipei 演講背板上的台股上市櫃公司、6/3 Computex 親自走訪的攤位，排除金融股後共 51 家。11/24 有 40 家漲停，三大法人只買超其中 15 家；11/26 隨 301 提案反彈、46 家收紅後，11/27 大盤量縮小漲 0.40%，名單已更新的 48 家只有 11 家收紅、5 家平盤、32 家收黑，無漲停也無跌停，當日漲跌中位數 −1.22%；健策（+6.54%）、緯穎（+6.37%）、研華、台積電漲幅居前，麗臺（−6.78%）、雙鴻（−6.64%）、貿聯-KY（−6.15%）、創意（−5.57%）跌幅較大。從 10/28 算起仍只有麗臺（+6.8%）上漲，跌最多的是志聖（−48.9%）。宏碁、所羅門、技嘉三檔自 11/26 起暫不更新：前次抓到鉅亨網 11/27 收盤為 27.90、75.60、268.00 元，11/28 重抓卻顯示 27.65、75.10、273.50 元（技嘉漲跌顯示 0.00，疑為快取），兩次數字不一致；11/30 午間再核對，鉅亨網「昨收」為 27.65、75.10、273.50 元，與 11/28 重抓一致，但仍缺 11/26 收盤可核對單日漲跌，暫不寫入。11/30 盤中名單中的世芯-KY、智邦漲停，收盤將於晚間更新。<b>點方塊看各公司細節。</b></p>
+    <div class="wfilter" role="toolbar" aria-label="依場合篩選">
+      <button type="button" data-w="all" aria-pressed="true">全部 51</button>
+      <button type="button" data-w="兆元宴" aria-pressed="false">兆元宴 17</button>
+      <button type="button" data-w="Computex 攤位" aria-pressed="false">Computex 攤位 7</button>
+      <button type="button" data-w="演講背板" aria-pressed="false">演講背板 50</button>
+    </div>
+    <div id="tiles"></div>
+    <p class="note">方塊依證交所產業別分組，組內依 10/28 → 最新收盤漲跌幅由高到低排列；大字為 10/28 → 最新收盤漲跌幅，下方兩行為最近兩個交易日單日漲跌（多數為 11/27、11/26）；標籤「攤位」為 Computex 攤位、「背板」為演講背板。11/11 為黃仁勳辭職前最後一個台股交易日，11/20 為波段低點。兆元宴名單取自報導列出的出席者，報導未說明是否完整；工業富聯為 A 股、未列入。背板名單依 ETtoday 整理的 52 家上市櫃公司，已排除國泰金、玉山金兩家金控。10/28～11/24 股價、法人買賣超、產業別、董事長與總經理、月營收、本益比取自使用者本地資料庫（證交所、櫃買中心、公開資訊觀測站資料）；11/25～11/27 收盤取自<a href="https://www.cnyes.com/twstock/2330" target="_blank" rel="noopener">鉅亨網個股報價</a>，並逐檔核對與前一筆收盤的價差（11/26 起有 3 檔對不上，暫不更新）。場合來源：<a href="https://cdn.technews.tw/2026/05/28/jensen-ai-supply-chain" target="_blank" rel="noopener">科技新報（5/28 兆元宴）</a>、<a href="https://money.udn.com/money/story/5612/9531925" target="_blank" rel="noopener">經濟日報（5/28 兆元宴）</a>、<a href="https://finance.ettoday.net/news/3176046" target="_blank" rel="noopener">ETtoday（6/1 演講背板 52 家）</a>、<a href="https://www.ctee.com.tw/news/20260604700058-439901" target="_blank" rel="noopener">工商時報（6/3 Computex 攤位）</a>、<a href="https://cmnews.com.tw/article/cmoney-66fdff50-5e59-11f1-bf99-99fce0821d17" target="_blank" rel="noopener">CMoney（6/1 演講點名廣達）</a>。</p>
+    <dialog class="dlg" id="wdlg" aria-labelledby="wdlg-t"><div class="hd"><div><h3 id="wdlg-t"></h3><div class="meta" id="wdlg-s"></div></div><button type="button" class="x" id="wdlg-x">關閉</button></div><div class="bd" id="wdlg-b"></div></dialog>
+  </section>
+
+  <section class="panel" aria-labelledby="h-global">
+    <h2 id="h-global">全球 AI 半導體影響</h2>
+    <p class="lead" style="margin:0 0 14px">這 11 天的震盪主要發生在情緒和估值上，沒有已證實的抽單。輝達跌時，記憶體、設備、代工一起被拖累；黃仁勳復職後全部反彈，但多數個股到 11/23 仍低於 11/11 收盤。結構上有三件事會留下來：出口管制擴到東南亞與遠端算力、中國加速國產替代、市場意識到 AI 交易高度集中在單一公司。</p>
+
+    <h3 class="sub">各地主要個股反應</h3>
+    <div class="tablebox"><table class="upcoming gtable" style="border-collapse:collapse;width:100%">
+      <thead><tr><th>區域／族群</th><th>公司</th><th>離任期間</th><th>復職後</th><th>訊號（對輝達）</th></tr></thead>
+      <tbody>
+        <tr><td>美國・對手</td><td>AMD、博通</td><td>11/12 辭職當天各漲約 6%（替代交易）</td><td>11/23 AMD +7%、博通 +2%</td><td><span class="pill neg">利空</span> 資金一度轉向對手</td></tr>
+        <tr><td>美國・記憶體</td><td>美光</td><td>隨輝達下跌</td><td>11/23 +18%</td><td><span class="pill pos">利多</span> 需求連動</td></tr>
+        <tr><td>美國・伺服器</td><td>Dell、美超微</td><td>隨輝達下跌</td><td>11/23 Dell +21%、美超微 +14%；FT：AI 伺服器已下訂單漲價 25～45%</td><td><span class="pill pos">利多</span> 供不應求未變</td></tr>
+        <tr><td>美國・其他</td><td>Arm、Marvell、Intel</td><td>—</td><td>11/23 Arm +15%、Marvell +17%、Intel +13%</td><td><span class="pill pos">利多</span></td></tr>
+        <tr><td>台灣・代工</td><td>台積電</td><td>11/16 台股 −5.74% 至 2,215 元</td><td>11/23 ADR +15%；11/24 台股漲停收 2,230 元</td><td><span class="pill pos">利多</span> 10 月營收年增 59.7%，基本面未變</td></tr>
+        <tr><td>韓國・記憶體</td><td>SK 海力士、三星</td><td>11/16 海力士 −7.89%、三星 −4.47%；Kospi −3.59%</td><td>11/24 盤中海力士 +11%、三星 +9%、Kospi 最多 +8%</td><td><span class="pill pos">利多</span> HBM 產能已訂到 2029 年</td></tr>
+        <tr><td>日本・設備</td><td>Advantest、東京威力、Kioxia</td><td>11/16 大跌</td><td>11/24 盤中 Advantest +16%、東京威力 +13%、Kioxia +11%</td><td><span class="pill pos">利多</span></td></tr>
+        <tr><td>歐洲・設備</td><td>ASML</td><td>—</td><td>11/23 +9%</td><td><span class="pill pos">利多</span></td></tr>
+        <tr><td>中國・國產晶片</td><td>寒武紀、摩爾線程、中芯、華虹</td><td>11/12 寒武紀 +11%、摩爾線程約 +7%、中芯 +2.4%</td><td>—</td><td><span class="pill neg">利空</span> 市場押注國產替代</td></tr>
+        <tr><td>中國・AI 應用</td><td>智譜、MiniMax、騰訊、阿里</td><td>11/12 智譜 −10.9%、MiniMax −8.7%、騰訊 −2.7%</td><td>—</td><td><span class="pill neg">利空</span> 擔心海外算力被斷</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">日期為各市場當地交易日；11/23 美股為盤中報價（24/7 Wall St. 13:39 ET、Yahoo 10:02 ET），11/24 亞股為早盤報價。來源：<a href="https://247wallst.com/investing/2026/11/23/jensen-huangs-return-just-added-about-500-billion-to-micron-dell-tsmc-and-the-ai-stocks-that-depend-on-nvidia/" target="_blank" rel="noopener">24/7 Wall St.</a>、<a href="https://finance.yahoo.com/markets/article/nvidia-soars-25-as-board-reinstates-jensen-huang-as-ceo-chip-stocks-jump-142353537.html" target="_blank" rel="noopener">Yahoo Finance</a>、<a href="https://uk.finance.yahoo.com/news/asian-stocks-roar-back-jensen-024057187.html" target="_blank" rel="noopener">Yahoo Finance UK</a>、<a href="https://coinpaper.com/38921/ai-chip-stocks-crash-sk-hynix-falls-8-tsmc-drops-6-ahead-of-nvidia-earnings" target="_blank" rel="noopener">Coinpaper</a>、<a href="https://uk.finance.yahoo.com/news/china-ai-stocks-tumble-nvidia-064035259.html" target="_blank" rel="noopener">Yahoo Finance UK（中國股）</a>、<a href="https://www.guru3d.com/story/nvidia-q3-fy2027-usd-1158-billion-revenue-data-center-usd-1076-billion-usd-130-billion-q4/" target="_blank" rel="noopener">Guru3D（HBM）</a>。</p>
+
+    <h3 class="sub" id="h-struct">會留下來的結構性影響</h3>
+    <div class="impacts">
+      <article class="card neg"><div class="tag"><span class="pill neg">利空</span><span>出口管制</span></div><h3>管制從中國擴到東南亞與遠端算力</h3><p>BIS 11/16 新規管制中國企業透過境外資料中心租算力；新加坡、馬來西亞、泰國、印尼、巴西進口高階晶片需許可，雲端業者有 90 天取得許可。11/26《金融時報》報導輝達已要求戴爾、美超微暫停對馬、星、泰、印出貨 AI 伺服器，期限未定，黃仁勳復職後執行未見放寬；《紐時》引兩名知情人士證實暫停出貨、稱屬暫時性，等待政府說明許可申請方式。CNBC 11/26 另報導晶片賣方要求新興雲端商完全不得把算力租給中國企業，比輝達原本「出租比例不超過 50%」的門檻更嚴。鴻海、英業達、緯穎、仁寶、技嘉 11/27 表示目前未受影響，東南亞占其出貨比重很小。WSJ 報導新規也適用既有租算力業務，約明年 2 月底前未獲許可須終止中國客戶；美方駐外追查晶片走私人員將從 2025 年的 8 人增至年底 20 人。11/27 彭博依中國貸款文件報導，技嘉組裝的 GB300 NVL72 機櫃出現在與黃樂有關的上海資料中心，序號經保固資料庫追到技嘉，原始買家與流入途徑不明；這是 Blackwell 進入中國資料中心的首份文件證據，台灣伺服器廠可能被要求加強終端客戶審查、序號追蹤與最終使用地點查核。NDAA 三項晶片法案（含要求追蹤晶片位置的 Chip Security Act）12 月協商。東南亞出貨的 KYC 與交期不確定性升高。</p><div class="src">來源：<a href="https://www.malaymail.com/news/money/2026/11/26/ft-nvidia-stops-ai-shipments-to-malaysia-singapore-thailand-indonesia-as-us-tightens-china-curbs/244856" target="_blank" rel="noopener">Malay Mail 轉載 FT</a>、<a href="https://www.chinatimes.com/realtimenews/20261127001023-260408" target="_blank" rel="noopener">中時引《紐時》</a>、<a href="https://thenextweb.com/news/nvidia-gpu-sellers-neoclouds-no-chinese-renters" target="_blank" rel="noopener">TNW 引 CNBC</a>、<a href="https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=d2191a1d-7d03-41fb-96e1-a937cbc703f3" target="_blank" rel="noopener">MoneyDJ</a>、<a href="https://udn.com/news/story/6811/9906769" target="_blank" rel="noopener">聯合報引 WSJ</a>、<a href="https://finance.yahoo.com/technology/articles/nvidia-blackwell-chips-turn-china-114546617.html" target="_blank" rel="noopener">Yahoo Finance 轉載彭博</a>、<a href="https://finance.technews.tw/2026/11/28/chinese-enterprises-use-nvidia-gb300-racks-as-collateral-for-loans" target="_blank" rel="noopener">科技新報</a>、<a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=775122" target="_blank" rel="noopener">DIGITIMES</a>、<a href="https://fourweekmba.com/ai-after-huang-3-china-chip-bills-with-120-cosponsors-eye-ndaa/" target="_blank" rel="noopener">FourWeekMBA</a></div></article>
+      <article class="card neg"><div class="tag"><span class="pill neg">利空</span><span>中國市場</span></div><h3>中國市場兩頭受壓，國產替代加速</h3><p>輝達中港客戶營收一季 110.5 億美元，但財測已不含中國資料中心營收；部分客戶取消 RTX PRO 5500 訂單。華為、寒武紀調漲部分 AI 晶片 20～50%，但華為 9 月承認產能不足，CUDA 生態轉換成本仍高。</p><div class="src">來源：<a href="https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/11/23/how-nvidias-billion-dollar-turnaround-in-china-is-threatened-by-huangs-exit/" target="_blank" rel="noopener">BNN Bloomberg 引路透</a></div></article>
+      <article class="card pos"><div class="tag"><span class="pill pos">利多</span><span>需求面</span></div><h3>AI 硬體需求沒有因風暴降溫</h3><p>Q3 資料中心營收 1,076 億美元、Vera Rubin 開始出貨；HBM 產能已訂到 2029 年；伺服器廠對已下訂單漲價 25～45%。跌勢反映的是信心與治理風險，不是訂單。</p><div class="src">來源：<a href="https://www.streetinsider.com/dr/news.php?gfv=1&id=27363954" target="_blank" rel="noopener">輝達財報</a>、<a href="https://www.guru3d.com/story/nvidia-q3-fy2027-usd-1158-billion-revenue-data-center-usd-1076-billion-usd-130-billion-q4/" target="_blank" rel="noopener">Guru3D</a>、<a href="https://247wallst.com/investing/2026/11/23/jensen-huangs-return-just-added-about-500-billion-to-micron-dell-tsmc-and-the-ai-stocks-that-depend-on-nvidia/" target="_blank" rel="noopener">24/7 Wall St. 引 FT</a></div></article>
+      <article class="card neu"><div class="tag"><span class="pill neu">中性</span><span>市場結構</span></div><h3>AI 交易對單一公司、單一人物的集中度曝光</h3><p>黃仁勳離任 11 天，台股加權跌 23.4%、費半跌 28%；復職一天，10 家輝達相關公司市值回升約 5,000 億美元。黃仁勳回來是利多，但「關鍵人物風險」已被市場記住，之後的國會作證和調查進展都可能再引發同步震盪。</p><div class="src">來源：<a href="https://cyberq.tw/2026/11/23/nvidias-board-unanimously-resolved/" target="_blank" rel="noopener">cyberq</a>、<a href="https://247wallst.com/investing/2026/11/23/jensen-huangs-return-just-added-about-500-billion-to-micron-dell-tsmc-and-the-ai-stocks-that-depend-on-nvidia/" target="_blank" rel="noopener">24/7 Wall St.</a></div></article>
+      <article class="card neu"><div class="tag"><span class="pill neu">中性</span><span>ASIC</span></div><h3>ASIC 陣營短線受惠，但也有自己的變數</h3><p>辭職當天博通、AMD 各漲約 6%，市場把資金轉向替代方案；復職後漲幅較小。另外，天風國際郭明錤 11/20 報告稱 Google 計畫把博通設計的 TPU 8i 砍約 100 萬顆（約兩成），同時加單聯發科設計的 TPU 8t；博通當天跌 11%～12%、市值少約 1,910 億美元，Google 與博通都未證實。ASIC 陣營內部也在重新分配，不一定是穩定的避風港。</p><div class="src">來源：<a href="https://247wallst.com/investing/2026/11/23/jensen-huangs-return-just-added-about-500-billion-to-micron-dell-tsmc-and-the-ai-stocks-that-depend-on-nvidia/" target="_blank" rel="noopener">24/7 Wall St.</a>、<a href="https://dataconomy.com/2026/11/27/broadcom-loses-191-billion-after-report-of-google-tpu" target="_blank" rel="noopener">Dataconomy</a></div></article>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-fin">
+    <h2 id="h-fin">AI 融資與放空動態</h2>
+    <p class="lead" style="margin:0 0 14px">黃仁勳離任期間，壓力從股市傳到信用市場。最吃緊的是靠舉債蓋算力的新興雲端商與 Oracle，大型科技股的違約保險成本也一年翻倍。放空機構則從輝達擴到 AMD，甚至開始申請做空 AI 債務的 ETF。市場擔心的主要是「錢從哪裡來」，訂單需求目前還沒有明顯轉弱的證據。11/25 標普把輝達 AA 評等列入負向觀察，治理風險開始進入信用評等。</p>
+
+    <h3 class="sub">信用與融資指標</h3>
+    <div class="tablebox"><table class="upcoming gtable" style="border-collapse:collapse;width:100%">
+      <thead><tr><th>指標</th><th>最新數字</th><th>變化</th><th>意涵</th><th>來源</th></tr></thead>
+      <tbody>
+        <tr><td>CoreWeave 5 年期 CDS</td><td>約 1,534 bp（11/25，ICE）；S&amp;P Global 同日 1,314 bp</td><td>ICE 數據單日 +209 bp，紀錄最大單日增幅；11/20 約 1,233 bp。復職後不降反升</td><td>超過 1,000 bp 通常視為困境水準；隱含 5 年內違約機率逾 70%（ICE）／約 68%（S&amp;P）</td><td><a href="https://www.kucoin.com/news/flash/coreweave-and-nvidia-credit-risk-metrics-hit-record-highs" target="_blank" rel="noopener">KuCoin 轉火星財經（ICE，11/26）</a>、<a href="https://superpowerdaily.com/posts/investors-push-ai-debt-insurance-costs-to-records-as-cash-flow-doubts-deepen" target="_blank" rel="noopener">Superpower Daily 引路透（11/25）</a>、<a href="https://leprivatebanker.com/2026/11/20/ai-credit-gauges-worsen-as-coreweave-default-swaps-widen-toward-1233-basis-points-and-oracle-hits-a-one-month-high/" target="_blank" rel="noopener">Le Private Banker</a></td></tr>
+        <tr><td>CoreWeave 2031 年到期債</td><td>殖利率約 18%，債價創新低（11/25）</td><td>11/24 逾 17%；11/6 首度突破 16%。同時洽談以 Meta 算力合約擔保、約 45 億美元、利率約 7% 的貸款</td><td>新興雲端商的舉債成本已接近垃圾債高檔，只有大客戶信用撐得住低利；輝達稱截至 10/25 為 AI 專案提供 1,180 億美元擔保</td><td><a href="https://stockanalysis.com/news/coreweave-meta-backed-loan-7-percent/" target="_blank" rel="noopener">StockAnalysis 引彭博（11/26）</a>、<a href="https://www.cnbc.com/2026/11/06/coreweave-bond-yield-tops-16percent-as-ai-credit-stress-rises.html" target="_blank" rel="noopener">CNBC</a>、<a href="https://superpowerdaily.com/posts/coreweave-falls-13-as-ai-debt-worries-deepen-after-huang-s-return" target="_blank" rel="noopener">Superpower Daily 引 CNBC（11/24）</a></td></tr>
+        <tr><td>Oracle 5 年期 CDS</td><td>356 bp，創紀錄（11/25）</td><td>11/20 約 328 bp；一年內從不到 80 bp 漲到 300 bp 以上</td><td>大舉借錢蓋資料中心的雲端商被重新定價</td><td><a href="https://superpowerdaily.com/posts/investors-push-ai-debt-insurance-costs-to-records-as-cash-flow-doubts-deepen" target="_blank" rel="noopener">Superpower Daily 引路透（11/25）</a>、<a href="https://leprivatebanker.com/2026/11/20/ai-credit-gauges-worsen-as-coreweave-default-swaps-widen-toward-1233-basis-points-and-oracle-hits-a-one-month-high/" target="_blank" rel="noopener">Le Private Banker</a></td></tr>
+        <tr><td>軟銀 5 年期 CDS</td><td>501 bp（11/25）</td><td>2022 年 10 月以來最高；Alphabet 利差同日創紀錄</td><td>AI 投資大戶的融資成本同步上升</td><td><a href="https://superpowerdaily.com/posts/investors-push-ai-debt-insurance-costs-to-records-as-cash-flow-doubts-deepen" target="_blank" rel="noopener">Superpower Daily 引路透（11/25）</a></td></tr>
+        <tr><td>輝達信用評等</td><td>標普 AA，列入負向觀察（11/25）</td><td>90 天內可能降一級；穆迪維持 Aa1、展望穩定</td><td>評等機構開始把治理與接班風險反映到信用面，但認為輝達財務與競爭地位未變</td><td><a href="https://investinglive.com/stocks/s-p-puts-nvidia-s-aa-rating-on-watch-for-a-possible-cut-as-moody-s-holds-steady/" target="_blank" rel="noopener">investingLive</a></td></tr>
+        <tr><td>東南亞 AI 算力融資</td><td>新加坡 Aolani 約 5 億美元貸款遭暫停（11/26 報導）</td><td>原計畫租算力給字節跳動，字節可能退出交易；FT 同日報導輝達暫停東南亞四國伺服器出貨</td><td>出口管制開始直接卡住東南亞資料中心的融資與交貨</td><td><a href="https://www.malaymail.com/news/money/2026/11/26/ft-nvidia-stops-ai-shipments-to-malaysia-singapore-thailand-indonesia-as-us-tightens-china-curbs/244856" target="_blank" rel="noopener">Malay Mail 轉載 FT</a></td></tr>
+        <tr><td>Blackwell 算力租價</td><td>B300 租價一個月跌約 7%（11/26 報導）</td><td>11/19 新規生效後，數千顆原本要供中國客戶使用的 B300 被轉售；賣方要求新興雲端商不得出租給中國企業</td><td>中國需求從東南亞算力市場退出，壓低 GPU 租價與新興雲端商的抵押品價值</td><td><a href="https://thenextweb.com/news/nvidia-gpu-sellers-neoclouds-no-chinese-renters" target="_blank" rel="noopener">TNW 引 CNBC（11/26）</a></td></tr>
+        <tr><td>亞馬遜、Meta CDS</td><td>—</td><td>一年內翻倍以上；11 月初大型科技股利差創 5 年新高</td><td>連最強的買家也被要求更高的風險溢價</td><td><a href="https://leprivatebanker.com/2026/11/20/ai-credit-gauges-worsen-as-coreweave-default-swaps-widen-toward-1233-basis-points-and-oracle-hits-a-one-month-high/" target="_blank" rel="noopener">Le Private Banker</a></td></tr>
+        <tr><td>Alphabet 自由現金流</td><td>2026 Q2 −59 億美元</td><td>上市以來首次轉負；近 12 個月仍 +533 億</td><td>資本支出 449 億美元一季，吃掉營運現金流</td><td><a href="https://www.tomshardware.com/tech-industry/big-tech/alphabet-goes-cash-flow-negative-for-the-first-time-as-ai-capex-doubles-to-44-9-billion-in-a-single-quarter" target="_blank" rel="noopener">Tom's Hardware</a></td></tr>
+        <tr><td>四大雲端商資本支出</td><td>2026 Q3 合計 2,020 億美元</td><td>年增 108%；2027 共識 1.04 兆美元</td><td>Jefferies 認為可能已見頂，風險在融資而非需求</td><td><a href="https://fourweekmba.com/ai-jefferies-google-meta-peers-202b-capex-may-have-peaked/" target="_blank" rel="noopener">FourWeekMBA</a></td></tr>
+        <tr><td>Anthropic IPO</td><td>募資 813 億美元，史上最大</td><td>11/19 以 83 美元上市、開 111.5；11/24 收 81.90，跌破承銷價</td><td>大型 IPO 沒能止住 AI 股賣壓</td><td><a href="https://www.nasdaq.com/articles/why-anthropic-stock-and-down-today" target="_blank" rel="noopener">Nasdaq</a>、<a href="https://finance.yahoo.com/markets/stocks/articles/stock-market-today-futures-plunge-131303598.html" target="_blank" rel="noopener">Yahoo Finance</a></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="sub">放空機構的動作</h3>
+    <div class="impacts">
+      <article class="card neg"><div class="tag"><span class="pill neg">利空</span><span>輝達</span></div><h3>Burry 縮減輝達空單 75%，暫不再空</h3><p>Michael Burry 11/20 在 Substack 揭露，復職前已賣掉 75% 輝達賣權、出清半導體 ETF 賣權，保留約四分之一賣權與少量遠期價外買權避險；11/24 仍稱空單論點「仍完全有效」，形容復職是「不穩的常態」，並加碼京東、騰訊、比亞迪。11/25 再說「現在不是放空輝達的時候」，賣權太貴，股價接近 200 美元才會再空；遠期買權已翻倍，約 25% 資產為現金。</p><div class="src">來源：<a href="https://en.sedaily.com/world/2026/11/26/big-short-burry-says-now-is-not-the-time-to-short-nvidia" target="_blank" rel="noopener">Seoul Economic Daily</a>（11/26）、<a href="https://www.fool.com/investing/2026/11/17/michael-burry-shorted-nvidia-stock-is-he-about-to-make-another-fortune/" target="_blank" rel="noopener">Motley Fool</a>（11/17）、<a href="https://stocktwits.com/news-articles/markets/equity/michael-burry-says-nvidia-s-precarious-normal-returns-with-jensen-huang-back-at-the-helm-loads-up-on-jd-tencent-byd-stocks/cNbs1igR9kU" target="_blank" rel="noopener">Stocktwits</a>（11/24）、<a href="https://www.thestreet.com/investing/michael-burry-slashes-nvidia-bets-but-issues-stark-warning" target="_blank" rel="noopener">TheStreet</a>（75% 減碼）</div></article>
+      <article class="card neg"><div class="tag"><span class="pill neg">利空</span><span>AMD</span></div><h3>Hunterbrook 放空 AMD，點名中國合規</h3><p>指 AMD 韌體持續出現在實體清單上的浪潮信息伺服器中，但也承認紀錄無法直接證明違反出口管制。AMD 否認違規，股價兩天約跌 13%。</p><div class="src">來源：<a href="https://www.fool.com/investing/2026/11/19/first-nvidia-now-amd-a-short-seller-just-put-its-china-business-under-the-microscope/" target="_blank" rel="noopener">Motley Fool</a>（11/19）</div></article>
+      <article class="card neg"><div class="tag"><span class="pill neg">利空</span><span>AI 債務</span></div><h3>首批做空 AI 債務的 ETF 送件</h3><p>Tuttle Capital 與 Defiance 向 SEC 申請，用 CDS 押注 AI 相關公司信用惡化，標的包括 CoreWeave、Oracle 等，尚未獲准。</p><div class="src">來源：<a href="https://www.archyde.com/tuttle-capital-defiance-file-sec-filings-for-first-etfs-betting-against-ai-debt-via-cds/" target="_blank" rel="noopener">Archyde</a>、<a href="https://leprivatebanker.com/2026/11/20/ai-credit-gauges-worsen-as-coreweave-default-swaps-widen-toward-1233-basis-points-and-oracle-hits-a-one-month-high/" target="_blank" rel="noopener">Le Private Banker</a></div></article>
+      <article class="card pos"><div class="tag"><span class="pill pos">利多</span><span>輝達</span></div><h3>復職當天空方帳面損失約 122 億美元</h3><p>ORTEX 估計為 2019 年以來輝達空方最大單日損失，抹掉前一週約 105 億美元的帳面獲利；但空方自 10 月底以來整體仍獲利。</p><div class="src">來源：<a href="https://shattered.io/nvidia-short-sellers-12-2-billion-loss-huang-return-ortex/" target="_blank" rel="noopener">Shattered 引路透／ORTEX</a>（11/23）</div></article>
+    </div>
+  </section>
+
+  <p class="note">本頁僅供研究參考，不構成投資建議。利益揭露：本頁由 Anthropic 開發的 Claude 整理，頁中提及 Anthropic IPO 與台積電投資 Anthropic，相關內容僅依公開報導。<a href="index.html">回到事件時間軸</a></p>
+</div>
+<script>
+const W=[{"code": "2301", "name": "光寶科", "chair": "宋明峰", "gm": "邱森彬", "tags": ["兆元宴", "演講背板"], "ban": "邱森彬（總經理）", "booth": "", "c1028": 261.5, "c1111": 239.0, "c1120": 175.5, "dd": -26.6, "inst": -1115, "rev": ["2026-10", 32.0], "pe": ["2026-11-23", 18.97], "ind": "電腦及週邊", "px": {"2026-11-24": [204.0, 9.97, "up"], "2026-11-25": [189, -7.35, ""], "2026-11-26": [198.5, 5.03, ""], "2026-11-27": [195.5, -1.51, ""]}}, {"code": "2308", "name": "台達電", "chair": "鄭平", "gm": "張訓海", "tags": ["兆元宴", "Computex 攤位", "演講背板"], "ban": "鄭平（董事長）", "booth": "張訓海（總裁）", "c1028": 1550.0, "c1111": 1295.0, "c1120": 900.0, "dd": -30.5, "inst": -487, "rev": ["2026-10", 30.1], "pe": ["2026-11-23", 29.73], "ind": "電子零組件", "px": {"2026-11-24": [1085.0, 9.6, "up"], "2026-11-25": [1055, -2.76, ""], "2026-11-26": [1120, 6.16, ""], "2026-11-27": [1125, 0.45, ""]}}, {"code": "2317", "name": "鴻海", "chair": "劉揚偉", "gm": "劉揚偉", "tags": ["兆元宴", "Computex 攤位", "演講背板"], "ban": "劉揚偉（董事長）", "booth": "劉揚偉（董事長）", "c1028": 251.5, "c1111": 242.0, "c1120": 210.0, "dd": -13.2, "inst": 2012, "rev": ["2026-10", 45.7], "pe": ["2026-11-23", 12.46], "ind": "其他電子", "px": {"2026-11-24": [226.5, 9.95, "up"], "2026-11-25": [206.5, -8.83, ""], "2026-11-26": [216.5, 4.84, ""], "2026-11-27": [219, 1.15, ""]}}, {"code": "2324", "name": "仁寶", "chair": "陳瑞聰", "gm": "Anthony Peter Bonadero", "tags": ["兆元宴", "演講背板"], "ban": "陳瑞聰（董事長）", "booth": "", "c1028": 37.95, "c1111": 31.15, "c1120": 25.25, "dd": -18.9, "inst": 809, "rev": ["2026-10", 40.7], "pe": ["2026-11-23", 12.01], "ind": "電腦及週邊", "px": {"2026-11-24": [27.6, 9.96, "up"], "2026-11-25": [25.05, -9.24, ""], "2026-11-26": [26.55, 5.99, ""], "2026-11-27": [26.85, 1.13, ""]}}, {"code": "2330", "name": "台積電", "chair": "魏哲家", "gm": "總裁: 魏哲家", "tags": ["兆元宴", "演講背板"], "ban": "魏哲家（董事長）", "booth": "", "c1028": 2425.0, "c1111": 2395.0, "c1120": 2000.0, "dd": -16.5, "inst": -2792, "rev": ["2026-10", 59.7], "pe": ["2026-11-23", 20.66], "ind": "半導體", "px": {"2026-11-24": [2230.0, 9.85, "up"], "2026-11-25": [2150, -3.59, ""], "2026-11-26": [2145, -0.23, ""], "2026-11-27": [2180, 1.63, ""]}}, {"code": "2345", "name": "智邦", "chair": "黃國修", "gm": "李訓德", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 1815.0, "c1111": 1575.0, "c1120": 1230.0, "dd": -21.9, "inst": -363, "rev": ["2026-10", 91.2], "pe": ["2026-11-23", 18.48], "ind": "通信網路", "px": {"2026-11-24": [1485.0, 10.0, "up"], "2026-11-25": [1475, -0.67, ""], "2026-11-26": [1620, 9.83, "up"], "2026-11-27": [1555, -4.01, ""]}}, {"code": "2353", "name": "宏碁", "chair": "陳俊聖", "gm": "簡慧祥", "tags": ["兆元宴", "演講背板"], "ban": "陳俊聖（董事長）", "booth": "", "c1028": 32.7, "c1111": 30.4, "c1120": 26.65, "dd": -12.3, "inst": -4683, "rev": ["2026-10", 24.3], "pe": ["2026-11-23", 13.34], "ind": "電腦及週邊", "px": {"2026-11-24": [28.65, 6.31, ""], "2026-11-25": [27.2, -5.06, ""]}}, {"code": "2356", "name": "英業達", "chair": "葉力誠", "gm": "蔡枝安", "tags": ["兆元宴", "演講背板"], "ban": "葉力誠（董事長）", "booth": "", "c1028": 63.8, "c1111": 51.2, "c1120": 39.25, "dd": -23.3, "inst": -15229, "rev": ["2026-10", 46.0], "pe": ["2026-11-23", 12.7], "ind": "電腦及週邊", "px": {"2026-11-24": [42.2, 8.9, ""], "2026-11-25": [39.3, -6.87, ""], "2026-11-26": [41.9, 6.62, ""], "2026-11-27": [41.9, 0.0, ""]}}, {"code": "2357", "name": "華碩", "chair": "施崇棠", "gm": "許先越/胡書賓", "tags": ["兆元宴", "演講背板"], "ban": "施崇棠（董事長）", "booth": "", "c1028": 988.0, "c1111": 902.0, "c1120": 756.0, "dd": -16.2, "inst": -1696, "rev": ["2026-10", 62.2], "pe": ["2026-11-23", 9.1], "ind": "電腦及週邊", "px": {"2026-11-24": [821.0, 8.31, ""], "2026-11-25": [769, -6.33, ""], "2026-11-26": [799, 3.9, ""], "2026-11-27": [799, 0.0, ""]}}, {"code": "2359", "name": "所羅門", "chair": "陳政隆", "gm": "陳政隆", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 122.5, "c1111": 101.0, "c1120": 70.1, "dd": -30.6, "inst": 86, "rev": ["2026-10", -8.1], "pe": ["2026-11-23", 11.87], "ind": "其他電子", "px": {"2026-11-24": [78.8, 9.9, "up"], "2026-11-25": [78.5, -0.38, ""]}}, {"code": "2362", "name": "藍天", "chair": "許崑泰", "gm": "蔡明賢", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 48.75, "c1111": 40.3, "c1120": 35.7, "dd": -11.4, "inst": -16, "rev": ["2026-10", 15.9], "pe": ["2026-11-23", 7.74], "ind": "電腦及週邊", "px": {"2026-11-24": [38.2, 7.76, ""], "2026-11-25": [35.7, -6.54, ""], "2026-11-26": [36.8, 3.08, ""], "2026-11-27": [36.8, 0.0, ""]}}, {"code": "2376", "name": "技嘉", "chair": "葉培城", "gm": "李宜泰/林英宇", "tags": ["兆元宴", "Computex 攤位", "演講背板"], "ban": "葉培城（董事長）、林英宇（集團總經理）", "booth": "李宜泰（總經理）", "c1028": 362.5, "c1111": 305.0, "c1120": 248.0, "dd": -18.7, "inst": -1838, "rev": ["2026-10", 136.7], "pe": ["2026-11-23", 7.24], "ind": "電腦及週邊", "px": {"2026-11-24": [278.0, 9.88, "up"], "2026-11-25": [259, -6.83, ""]}}, {"code": "2377", "name": "微星", "chair": "徐祥", "gm": "黃金請", "tags": ["Computex 攤位", "演講背板"], "ban": "", "booth": "徐祥（董事長）、黃金請（總經理）", "c1028": 168.5, "c1111": 145.0, "c1120": 116.0, "dd": -20.0, "inst": -3428, "rev": ["2026-10", -5.6], "pe": ["2026-11-23", 8.5], "ind": "電腦及週邊", "px": {"2026-11-24": [133.0, 9.47, ""], "2026-11-25": [124, -6.77, ""], "2026-11-26": [128.5, 3.63, ""], "2026-11-27": [130.5, 1.56, ""]}}, {"code": "2382", "name": "廣達", "chair": "林百里", "gm": "梁次震", "tags": ["兆元宴", "演講背板"], "ban": "林百里（董事長）、梁次震（副董）", "booth": "", "c1028": 330.0, "c1111": 298.0, "c1120": 252.0, "dd": -15.4, "inst": -8877, "rev": ["2026-10", 104.0], "pe": ["2026-11-23", 10.49], "ind": "電腦及週邊", "px": {"2026-11-24": [282.5, 9.92, "up"], "2026-11-25": [261, -7.61, ""], "2026-11-26": [281, 7.66, ""], "2026-11-27": [278, -1.07, ""]}}, {"code": "2392", "name": "正崴", "chair": "郭台強", "gm": "郭守富", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 39.55, "c1111": 34.3, "c1120": 27.2, "dd": -20.7, "inst": 237, "rev": ["2026-10", -24.9], "pe": ["2026-11-23", 2.83], "ind": "電子零組件", "px": {"2026-11-24": [30.55, 9.89, "up"], "2026-11-25": [28.2, -7.69, ""], "2026-11-26": [29.2, 3.55, ""], "2026-11-27": [29.2, 0.0, ""]}}, {"code": "2395", "name": "研華", "chair": "劉克振", "gm": "陳清熙、蔡淑妍、張家豪", "tags": ["兆元宴", "演講背板"], "ban": "劉克振（董事長）", "booth": "", "c1028": 689.0, "c1111": 612.0, "c1120": 520.0, "dd": -15.0, "inst": 47, "rev": ["2026-10", 88.4], "pe": ["2026-11-23", 27.14], "ind": "電腦及週邊", "px": {"2026-11-24": [589.0, 9.89, "up"], "2026-11-25": [555, -5.77, ""], "2026-11-26": [589, 6.13, ""], "2026-11-27": [601, 2.04, ""]}}, {"code": "2417", "name": "圓剛", "chair": "郭重松", "gm": "郭重松", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 38.05, "c1111": 32.8, "c1120": 26.1, "dd": -20.4, "inst": 162, "rev": ["2026-10", 23.2], "pe": ["2026-11-23", 20.58], "ind": "電腦及週邊", "px": {"2026-11-24": [29.2, 9.98, "up"], "2026-11-25": [27.5, -5.82, ""], "2026-11-26": [28.0, 1.82, ""], "2026-11-27": [27.7, -1.07, ""]}}, {"code": "2449", "name": "京元電子", "chair": "謝其俊", "gm": "張高薰", "tags": ["兆元宴", "演講背板"], "ban": "張高薰（總經理）", "booth": "", "c1028": 277.5, "c1111": 231.0, "c1120": 157.5, "dd": -31.8, "inst": -8224, "rev": ["2026-10", 29.5], "pe": ["2026-11-23", 20.85], "ind": "半導體", "px": {"2026-11-24": [172.5, 9.87, "up"], "2026-11-25": [173, 0.29, ""], "2026-11-26": [188, 8.67, ""], "2026-11-27": [184, -2.13, ""]}}, {"code": "2454", "name": "聯發科", "chair": "蔡明介", "gm": "陳冠州", "tags": ["兆元宴", "演講背板"], "ban": "蔡力行（執行長）", "booth": "", "c1028": 4235.0, "c1111": 3990.0, "c1120": 3350.0, "dd": -16.0, "inst": -127, "rev": ["2026-10", 5.8], "pe": ["2026-11-23", 59.27], "ind": "半導體", "px": {"2026-11-24": [4050.0, 9.91, "up"], "2026-11-25": [3645, -10.0, "dn"], "2026-11-26": [3705, 1.65, ""], "2026-11-27": [3680, -0.67, ""]}}, {"code": "2465", "name": "麗臺", "chair": "梁見發", "gm": "梁傳杰", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 103.0, "c1111": 149.5, "c1120": 110.5, "dd": -26.1, "inst": -72, "rev": ["2026-10", 340.6], "pe": ["2026-11-23", 15.92], "ind": "電腦及週邊", "px": {"2026-11-24": [124.5, 9.69, "up"], "2026-11-25": [112.5, -9.64, "dn"], "2026-11-26": [118, 4.89, ""], "2026-11-27": [110, -6.78, ""]}}, {"code": "2467", "name": "志聖", "chair": "梁茂生", "gm": "梁又文", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 479.0, "c1111": 322.5, "c1120": 218.0, "dd": -32.4, "inst": -29, "rev": ["2026-10", 80.7], "pe": ["2026-11-23", 18.2], "ind": "電子零組件", "px": {"2026-11-24": [243.0, 9.95, "up"], "2026-11-25": [229, -5.76, ""], "2026-11-26": [246, 7.42, ""], "2026-11-27": [245, -0.41, ""]}}, {"code": "2480", "name": "敦陽科", "chair": "梁修宗", "gm": "梁修宗", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 189.0, "c1111": 181.0, "c1120": 167.0, "dd": -7.7, "inst": -90, "rev": ["2026-10", 69.8], "pe": ["2026-11-23", 18.2], "ind": "資訊服務", "px": {"2026-11-24": [181.0, 7.42, ""], "2026-11-25": [176.5, -2.49, ""], "2026-11-26": [175.5, -0.57, ""], "2026-11-27": [175, -0.28, ""]}}, {"code": "3015", "name": "全漢", "chair": "鄭雅仁", "gm": "鄭雅仁", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 50.4, "c1111": 42.95, "c1120": 36.95, "dd": -14.0, "inst": -30, "rev": ["2026-10", 3.9], "pe": ["2026-11-23", 18.99], "ind": "電子零組件", "px": {"2026-11-24": [42.4, 9.99, "up"], "2026-11-25": [39.7, -6.37, ""], "2026-11-26": [40.35, 1.64, ""], "2026-11-27": [40.35, 0.0, ""]}}, {"code": "3017", "name": "奇鋐", "chair": "沈慶行", "gm": "沈慶行", "tags": ["兆元宴"], "ban": "沈慶行（董事長）", "booth": "", "c1028": 3215.0, "c1111": 3040.0, "c1120": 2205.0, "dd": -27.5, "inst": -117, "rev": ["2026-10", 34.4], "pe": ["2026-11-23", 26.14], "ind": "電腦及週邊", "px": {"2026-11-24": [2600.0, 9.94, "up"], "2026-11-25": [2545, -2.12, ""], "2026-11-26": [2795, 9.82, "up"], "2026-11-27": [2805, 0.36, ""]}}, {"code": "3029", "name": "零壹", "chair": "林嘉&#21234;", "gm": "陳鍵忠", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 128.0, "c1111": 135.0, "c1120": 108.0, "dd": -20.0, "inst": -1084, "rev": ["2026-10", 91.1], "pe": ["2026-11-23", 14.3], "ind": "資訊服務", "px": {"2026-11-24": [113.5, 6.07, ""], "2026-11-25": [110, -3.08, ""], "2026-11-26": [111, 0.91, ""], "2026-11-27": [112, 0.9, ""]}}, {"code": "3048", "name": "益登", "chair": "曾禹旖", "gm": "于俊潔", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 54.0, "c1111": 45.45, "c1120": 34.1, "dd": -25.0, "inst": 71, "rev": ["2026-10", 28.1], "pe": ["2026-11-23", 6.28], "ind": "電子通路", "px": {"2026-11-24": [39.9, 9.92, "up"], "2026-11-25": [36.65, -8.15, ""], "2026-11-26": [38.95, 6.28, ""], "2026-11-27": [38.4, -1.41, ""]}}, {"code": "3231", "name": "緯創", "chair": "林憲銘", "gm": "林建勳", "tags": ["兆元宴", "Computex 攤位", "演講背板"], "ban": "林憲銘（董事長）、林建勳（總經理）", "booth": "林憲銘（董事長）、林建勳（總經理）", "c1028": 194.5, "c1111": 174.5, "c1120": 147.0, "dd": -15.8, "inst": -2188, "rev": ["2026-10", 117.5], "pe": ["2026-11-23", 9.98], "ind": "電腦及週邊", "px": {"2026-11-24": [163.0, 9.76, "up"], "2026-11-25": [152, -6.75, ""], "2026-11-26": [167, 9.87, "up"], "2026-11-27": [162, -2.99, ""]}}, {"code": "3324", "name": "雙鴻", "chair": "林育申", "gm": "陳志偉", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 1435.0, "c1111": 1300.0, "c1120": 794.0, "dd": -38.9, "inst": -13, "rev": ["2026-10", 44.7], "pe": ["2026-11-23", 17.46], "ind": "其他電子", "px": {"2026-11-24": [854.0, 9.91, "up"], "2026-11-25": [798, -6.56, ""], "2026-11-26": [858, 7.52, ""], "2026-11-27": [801, -6.64, ""]}}, {"code": "3443", "name": "創意", "chair": "張麗絲", "gm": "戴尚義", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 8170.0, "c1111": 7885.0, "c1120": 5400.0, "dd": -31.5, "inst": -51, "rev": ["2026-10", 127.0], "pe": ["2026-11-23", 103.43], "ind": "半導體", "px": {"2026-11-24": [5630.0, 9.96, "up"], "2026-11-25": [5070, -9.95, "dn"], "2026-11-26": [5390, 6.31, ""], "2026-11-27": [5090, -5.57, ""]}}, {"code": "3653", "name": "健策", "chair": "趙宗信", "gm": "林錦隆", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 6375.0, "c1111": 6225.0, "c1120": 3705.0, "dd": -40.5, "inst": -41, "rev": ["2026-10", 80.7], "pe": ["2026-11-23", 67.5], "ind": "電子零組件", "px": {"2026-11-24": [4050.0, 9.91, "up"], "2026-11-25": [4170, 2.96, ""], "2026-11-26": [4585, 9.95, "up"], "2026-11-27": [4885, 6.54, ""]}}, {"code": "3661", "name": "世芯-KY", "chair": "沈翔霖", "gm": "沈翔霖", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 3800.0, "c1111": 3650.0, "c1120": 3240.0, "dd": -11.2, "inst": -111, "rev": ["2026-10", 515.8], "pe": ["2026-11-23", 39.41], "ind": "半導體", "px": {"2026-11-24": [3915.0, 9.97, "up"], "2026-11-25": [3605, -7.92, ""], "2026-11-26": [3735, 3.61, ""], "2026-11-27": [3595, -3.75, ""]}}, {"code": "3665", "name": "貿聯-KY", "chair": "梁華哲", "gm": "鄧劍華", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 1810.0, "c1111": 1580.0, "c1120": 1300.0, "dd": -17.7, "inst": -182, "rev": ["2026-10", 80.0], "pe": ["2026-11-23", 23.23], "ind": "其他電子", "px": {"2026-11-24": [1570.0, 9.79, "up"], "2026-11-25": [1630, 3.82, ""], "2026-11-26": [1790, 9.82, "up"], "2026-11-27": [1680, -6.15, ""]}}, {"code": "3693", "name": "營邦", "chair": "梁順營", "gm": "梁順營", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 670.0, "c1111": 682.0, "c1120": 434.5, "dd": -36.3, "inst": 2, "rev": ["2026-10", 231.9], "pe": ["2026-11-23", 19.58], "ind": "電腦及週邊", "px": {"2026-11-24": [481.5, 9.93, "up"], "2026-11-25": [433.5, -9.97, "dn"], "2026-11-26": [476, 9.8, ""], "2026-11-27": [463.5, -2.63, ""]}}, {"code": "4585", "name": "達明", "chair": "何世池", "gm": "陳尚昊", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 266.5, "c1111": 219.0, "c1120": 171.0, "dd": -21.9, "inst": -54, "rev": ["2026-10", 14.9], "pe": ["2026-11-23", 55.45], "ind": "其他電子", "px": {"2026-11-24": [194.5, 9.27, ""], "2026-11-25": [184, -5.4, ""], "2026-11-26": [191.5, 4.08, ""], "2026-11-27": [188.5, -1.57, ""]}}, {"code": "4938", "name": "和碩", "chair": "童子賢", "gm": "鄭光志/鄧國彥", "tags": ["兆元宴", "Computex 攤位", "演講背板"], "ban": "童子賢（董事長）、鄧國彥、鄭光志（共同執行長）", "booth": "童子賢（董事長）", "c1028": 108.0, "c1111": 96.2, "c1120": 78.1, "dd": -18.8, "inst": -3495, "rev": ["2026-10", 59.6], "pe": ["2026-11-23", 13.83], "ind": "電腦及週邊", "px": {"2026-11-24": [84.8, 7.21, ""], "2026-11-25": [79.6, -6.13, ""], "2026-11-26": [85.1, 6.91, ""], "2026-11-27": [84.4, -0.82, ""]}}, {"code": "5443", "name": "均豪", "chair": "陳政興", "gm": "執行長：梁又文", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 103.5, "c1111": 88.6, "c1120": 62.9, "dd": -29.0, "inst": -12, "rev": ["2026-10", 126.0], "pe": ["2026-11-23", 21.02], "ind": "半導體", "px": {"2026-11-24": [72.3, 9.88, "up"], "2026-11-25": [68.5, -5.26, ""], "2026-11-26": [72.5, 5.84, ""], "2026-11-27": [71.5, -1.38, ""]}}, {"code": "5474", "name": "聰泰", "chair": "趙希政", "gm": "林宏沛", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 147.0, "c1111": 128.0, "c1120": 104.0, "dd": -18.8, "inst": -5, "rev": ["2026-10", 23.4], "pe": ["2026-11-23", 18.85], "ind": "電腦及週邊", "px": {"2026-11-24": [117.0, 9.86, "up"], "2026-11-25": [110.5, -5.56, ""], "2026-11-26": [112, 1.36, ""], "2026-11-27": [110, -1.79, ""]}}, {"code": "5484", "name": "慧友", "chair": "莊永順", "gm": "施皓榮", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 35.95, "c1111": 30.8, "c1120": 23.4, "dd": -24.0, "inst": 13, "rev": ["2026-10", -19.2], "pe": ["2026-11-23", 20.97], "ind": "光電", "px": {"2026-11-24": [26.05, 9.92, "up"], "2026-11-25": [23.75, -8.83, ""], "2026-11-26": [24.65, 3.79, ""], "2026-11-27": [24.15, -2.03, ""]}}, {"code": "6117", "name": "迎廣", "chair": "賴文賢", "gm": "黃國輝", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 67.1, "c1111": 60.4, "c1120": 47.0, "dd": -22.2, "inst": 4, "rev": ["2026-10", 15.6], "pe": ["2026-11-23", 10.15], "ind": "電腦及週邊", "px": {"2026-11-24": [53.2, 9.92, "up"], "2026-11-25": [49.15, -7.61, ""], "2026-11-26": [52.2, 6.21, ""], "2026-11-27": [51, -2.3, ""]}}, {"code": "6125", "name": "廣運", "chair": "謝明凱", "gm": "柯智鈞", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 48.2, "c1111": 39.8, "c1120": 29.6, "dd": -25.6, "inst": 48, "rev": ["2026-10", 6.5], "pe": ["2026-11-23", 216.43], "ind": "電機機械", "px": {"2026-11-24": [33.3, 9.9, "up"], "2026-11-25": [31.05, -6.76, ""], "2026-11-26": [32.4, 4.35, ""], "2026-11-27": [32.25, -0.46, ""]}}, {"code": "6166", "name": "凌華", "chair": "劉鈞", "gm": "黃怡暾", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 113.5, "c1111": 93.4, "c1120": 73.2, "dd": -21.6, "inst": 4, "rev": ["2026-10", 57.0], "pe": ["2026-11-23", 13.17], "ind": "電腦及週邊", "px": {"2026-11-24": [81.8, 9.95, "up"], "2026-11-25": [77, -5.87, ""], "2026-11-26": [81.5, 5.84, ""], "2026-11-27": [80.5, -1.23, ""]}}, {"code": "6197", "name": "佳必琪", "chair": "張舒眉", "gm": "張偉三", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 325.0, "c1111": 247.0, "c1120": 174.0, "dd": -29.6, "inst": -1, "rev": ["2026-10", 7.7], "pe": ["2026-11-23", 14.67], "ind": "電子零組件", "px": {"2026-11-24": [202.0, 9.78, "up"], "2026-11-25": [187.5, -7.18, ""], "2026-11-26": [206, 9.87, "up"], "2026-11-27": [203.5, -1.21, ""]}}, {"code": "6227", "name": "茂綸", "chair": "吳偉國", "gm": "莊文杰", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 125.0, "c1111": 109.5, "c1120": 81.5, "dd": -25.6, "inst": 15, "rev": ["2026-10", 107.2], "pe": ["2026-11-23", 6.01], "ind": "電子通路", "px": {"2026-11-24": [91.9, 9.93, "up"], "2026-11-25": [83.8, -8.81, ""], "2026-11-26": [89.8, 7.16, ""], "2026-11-27": [88, -2.0, ""]}}, {"code": "6245", "name": "立端", "chair": "周逸文", "gm": "周孟賢", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 101.5, "c1111": 88.5, "c1120": 72.2, "dd": -18.4, "inst": -244, "rev": ["2026-10", 23.9], "pe": ["2026-11-23", 14.12], "ind": "通信網路", "px": {"2026-11-24": [79.2, 10.0, "up"], "2026-11-25": [74.3, -6.19, ""], "2026-11-26": [75.7, 1.88, ""], "2026-11-27": [73.1, -3.43, ""]}}, {"code": "6579", "name": "研揚", "chair": "莊永順", "gm": "林建宏", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 142.5, "c1111": 136.0, "c1120": 124.5, "dd": -8.5, "inst": -27, "rev": ["2026-10", 41.2], "pe": ["2026-11-23", 15.04], "ind": "電腦及週邊", "px": {"2026-11-24": [137.0, 7.45, ""], "2026-11-25": [127.5, -6.93, ""], "2026-11-26": [131.5, 3.14, ""], "2026-11-27": [132.5, 0.76, ""]}}, {"code": "6640", "name": "均華", "chair": "梁又文", "gm": "石敦智", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 979.0, "c1111": 840.0, "c1120": 575.0, "dd": -31.5, "inst": -1, "rev": ["2026-10", 280.1], "pe": ["2026-11-23", 26.95], "ind": "半導體", "px": {"2026-11-24": [650.0, 9.98, "up"], "2026-11-25": [621, -4.46, ""], "2026-11-26": [671, 8.05, ""], "2026-11-27": [658, -1.94, ""]}}, {"code": "6669", "name": "緯穎", "chair": "洪麗&#23511;", "gm": "林威遠", "tags": ["兆元宴", "Computex 攤位", "演講背板"], "ban": "洪麗寗（董事長）、林威遠（總經理）", "booth": "洪麗寗（董事長）、林威遠（總經理）", "c1028": 1950.0, "c1111": 1680.0, "c1120": 1325.0, "dd": -21.1, "inst": -246, "rev": ["2026-10", 80.9], "pe": ["2026-11-23", 12.13], "ind": "電腦及週邊", "px": {"2026-11-24": [1510.0, 9.82, "up"], "2026-11-25": [1430, -5.3, ""], "2026-11-26": [1570, 9.79, "up"], "2026-11-27": [1670, 6.37, ""]}}, {"code": "6922", "name": "宸曜", "chair": "高明和", "gm": "高明和", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 196.0, "c1111": 184.0, "c1120": 166.5, "dd": -9.5, "inst": -14, "rev": ["2026-10", 62.3], "pe": ["2026-11-23", 14.64], "ind": "電腦及週邊", "px": {"2026-11-24": [186.5, 8.43, ""], "2026-11-25": [174.5, -6.43, ""], "2026-11-26": [183, 4.87, ""], "2026-11-27": [179, -2.19, ""]}}, {"code": "8064", "name": "東捷", "chair": "梁又文", "gm": "嚴璐", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 121.5, "c1111": 102.0, "c1120": 67.3, "dd": -34.0, "inst": -1, "rev": ["2026-10", -36.4], "pe": ["2026-11-23", 34.52], "ind": "光電", "px": {"2026-11-24": [75.5, 9.9, "up"], "2026-11-25": [69.8, -7.55, ""], "2026-11-26": [74.8, 7.16, ""], "2026-11-27": [73.3, -2.01, ""]}}, {"code": "8210", "name": "勤誠", "chair": "陳美琪", "gm": "陳亞男", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 781.0, "c1111": 607.0, "c1120": 424.0, "dd": -30.1, "inst": 9, "rev": ["2026-10", 15.8], "pe": ["2026-11-23", 11.35], "ind": "電腦及週邊", "px": {"2026-11-24": [476.0, 9.93, "up"], "2026-11-25": [439, -7.77, ""], "2026-11-26": [482.5, 9.91, "up"], "2026-11-27": [474, -1.76, ""]}}, {"code": "8234", "name": "新漢", "chair": "林茂昌", "gm": "楊建興", "tags": ["演講背板"], "ban": "", "booth": "", "c1028": 62.8, "c1111": 51.7, "c1120": 39.9, "dd": -22.8, "inst": 72, "rev": ["2026-10", 32.1], "pe": ["2026-11-23", 65.08], "ind": "電腦及週邊", "px": {"2026-11-24": [45.8, 9.96, "up"], "2026-11-25": [43.5, -5.02, ""], "2026-11-26": [44.8, 2.99, ""], "2026-11-27": [44.2, -1.34, ""]}}];
+(function(){
+const ORDER=["半導體","電腦及週邊","電子零組件","通信網路","光電","其他電子","電子通路","資訊服務","電機機械"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sg=(v,u="%",dp=1)=>v==null?"—":`<span class="${v>0?"up":v<0?"dn":""}">${v>0?"+":v<0?"−":""}${u==="%"?Math.abs(v).toFixed(dp):Math.abs(v).toLocaleString()}${u}</span>`;
+const nf=v=>v==null?"—":v.toLocaleString(undefined,{maximumFractionDigits:2});
+const SH={"兆元宴":"兆元宴","Computex 攤位":"攤位","演講背板":"背板"};
+const tg=(t,short)=>t.map(x=>`<span class="${x==="演講背板"?"":"b"}">${short?SH[x]:x}</span>`).join("");
+const lastOf=r=>{const k=Object.keys(r.px).sort();return k.map(d=>[d,...r.px[d]]);};
+const md=d=>d.slice(5).replace("-","/");
+const badge=fl=>fl==="up"?'<span class="lim">漲停</span>':fl==="dn"?'<span class="lim dn">跌停</span>':"";
+W.forEach(r=>{const h=lastOf(r);const L=h[h.length-1];r.tot=Math.round((L[1]-r.c1028)/r.c1028*1000)/10;r.hist=h;});
+let f="all";
+function render(){
+  const list=W.filter(r=>f==="all"||r.tags.includes(f));
+  const groups=ORDER.map(g=>[g,list.filter(r=>r.ind===g).sort((a,b)=>b.tot-a.tot)]).filter(([,a])=>a.length);
+  document.getElementById("tiles").innerHTML=groups.map(([g,a])=>`<div class="wgroup"><h3>${g}（${a.length}）</h3><div class="tiles">${a.map(r=>
+    `<button type="button" class="tile" data-c="${r.code}" aria-haspopup="dialog"><span class="nm">${esc(r.name)}<span class="cd">${r.code}</span></span><span class="big">${sg(r.tot)}<small>10/28 起</small></span>${r.hist.slice(-2).reverse().map(q=>`<span class="day">${md(q[0])} ${sg(q[2],"%",2)}${badge(q[3])}</span>`).join("")}<span class="tg">${tg(r.tags,true)}</span></button>`).join("")}</div></div>`).join("");
+}
+const dlg=document.getElementById("wdlg");
+function open(code){
+  const r=W.find(x=>x.code===code);if(!r)return;
+  document.getElementById("wdlg-t").textContent=`${r.name} ${r.code}`;
+  document.getElementById("wdlg-s").textContent=r.ind;
+  const who=[];if(r.ban)who.push(`<dt>兆元宴出席</dt><dd>${esc(r.ban)}</dd>`);if(r.booth)who.push(`<dt>Computex 接待</dt><dd>${esc(r.booth)}</dd>`);
+  document.getElementById("wdlg-b").innerHTML=`<div class="tg" style="display:flex;gap:4px;flex-wrap:wrap">${tg(r.tags)}</div>
+  <dl>${who.join("")}<dt>董事長</dt><dd>${esc(r.chair||"—")}</dd><dt>總經理</dt><dd>${esc(r.gm||"—")}</dd>
+  ${r.rev?`<dt>${r.rev[0].replace("-","/")} 營收年增</dt><dd>${sg(r.rev[1])}</dd>`:""}
+  ${r.pe?`<dt>本益比</dt><dd>${nf(r.pe[1])} 倍（${r.pe[0].slice(5).replace("-","/")}）</dd>`:""}
+  <dt>11/24 三大法人</dt><dd>${sg(r.inst," 張")}</dd></dl>
+  <table><thead><tr><th>時點</th><th>收盤（元）</th><th>變化</th></tr></thead><tbody>
+  <tr><td>10/28 基準</td><td>${nf(r.c1028)}</td><td>—</td></tr>
+  <tr><td>11/11 辭職前</td><td>${nf(r.c1111)}</td><td>—</td></tr>
+  <tr><td>11/20 波段低點</td><td>${nf(r.c1120)}</td><td>${sg(r.dd)}<br><small class="meta">相對 11/11</small></td></tr>
+  ${r.hist.map(q=>`<tr><td>${md(q[0])}${q[0]==="2026-11-24"?" 復職後":""}</td><td>${nf(q[1])}${badge(q[3])}</td><td>${sg(q[2],"%",2)}<br><small class="meta">當日</small></td></tr>`).join("")}
+  <tr><td><b>10/28 → ${md(r.hist[r.hist.length-1][0])}</b></td><td></td><td><b>${sg(r.tot)}</b></td></tr></tbody></table>`;
+  dlg.showModal();
+}
+document.getElementById("tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b)open(b.dataset.c);});
+document.getElementById("wdlg-x").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});
+document.querySelectorAll(".wfilter button").forEach(b=>b.addEventListener("click",()=>{f=b.dataset.w;document.querySelectorAll(".wfilter button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();}));
+render();
+})();
+</script>
+<script>
+(function(){
+document.querySelectorAll(".chartbox,.tablebox").forEach(box=>{
+  const bar=document.createElement("div");bar.className="sbar";bar.setAttribute("aria-hidden","true");
+  const th=document.createElement("i");bar.appendChild(th);
+  const hint=document.createElement("p");hint.className="sbar-hint";hint.textContent="← 左右滑動看完整內容 →";
+  box.before(hint,bar);
+  function upd(){
+    const sw=box.scrollWidth,cw=box.clientWidth,over=sw>cw+1;
+    bar.hidden=!over;hint.hidden=!over;if(!over)return;
+    const w=Math.max(28,bar.clientWidth*cw/sw);
+    th.style.width=w+"px";
+    th.style.transform="translateX("+((bar.clientWidth-w)*box.scrollLeft/(sw-cw))+"px)";
+  }
+  box.addEventListener("scroll",upd,{passive:true});
+  window.addEventListener("resize",upd);
+  let drag=null;
+  bar.addEventListener("pointerdown",e=>{
+    const r=bar.getBoundingClientRect(),w=th.offsetWidth;
+    if(e.target!==th){box.scrollLeft=(e.clientX-r.left-w/2)/(r.width-w)*(box.scrollWidth-box.clientWidth);}
+    drag={x:e.clientX,s:box.scrollLeft};bar.setPointerCapture(e.pointerId);
+  });
+  bar.addEventListener("pointermove",e=>{if(!drag)return;const r=bar.getBoundingClientRect(),w=th.offsetWidth;
+    box.scrollLeft=drag.s+(e.clientX-drag.x)/(r.width-w)*(box.scrollWidth-box.clientWidth);});
+  bar.addEventListener("pointerup",()=>drag=null);bar.addEventListener("pointercancel",()=>drag=null);
+  upd();setTimeout(upd,300);
+});
+})();
+</script>
+<button type="button" class="totop" id="totop" aria-label="回到頂部">↑ 回到頂部</button>
+<script>
+(function(){const b=document.getElementById("totop");if(!b)return;
+const f=()=>b.classList.toggle("show",window.scrollY>500);
+window.addEventListener("scroll",f,{passive:true});f();
+b.addEventListener("click",()=>{const r=window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:0,behavior:r?"auto":"smooth"});});})();
+</script>
+</body></html>

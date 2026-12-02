@@ -124,7 +124,7 @@ h3.sub{font-family:var(--f-display);font-size:16px;margin:18px 0 8px}
 :root{--warn:#a15c00;--warn-soft:#fff4e0}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--warn:#f0b357;--warn-soft:#33260f}}
 :root[data-theme="dark"]{--warn:#f0b357;--warn-soft:#33260f}
-.risk{margin-top:16px;border:1.5px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:14px 16px}
+.risk{margin-top:0;border:1.5px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:14px 16px}
 .risk-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}
 .risk-head h2{margin:0;font-size:19px}
 .risk-tag{font-size:12px;font-weight:700;color:var(--surface);background:var(--warn);border-radius:6px;padding:2px 8px;letter-spacing:.06em}
@@ -140,43 +140,9 @@ h3.sub{font-family:var(--f-display);font-size:16px;margin:18px 0 8px}
     <h1>AI產業風暴觀察</h1>
     <p class="lead">起點：10/29《紐時》首報輝達執行長黃仁勳與新加坡 Megaspeed 前主管黃樂關係密切，美方懷疑她與中國情報單位有關，引發黃仁勳 11/12 辭職、11/23 復職與一連串國會調查。最新（12/2）：多名議員轉述，黃仁勳在 12/1 眾院閉門約談中首度承認部分輝達晶片被轉運到中國，但未說明型號、數量與路徑；米克斯另稱他證實輝達應白宮之邀捐 2,500 萬美元給白宮宴會廳工程，外委會主席 Mast 直言他不是領導輝達的最佳人選。輝達夜盤跌約 2%～3%。台股 12/2 開高 722 點後翻黑，收 41,252.01 點（−288.03 點、−0.69%），台積電逆勢收 2,310 元（+1.32%），聯發科 −5.65%、緯穎 −6.33%、世芯-KY −7.09%，技嘉收 265.5 元（−1.67%）。下一個節點是今晚（美東 12/2）法務長 Teter 閉門受訪，以及 12/3 台北 23:00 參院銀行委員會公開聽證。</p>
 
-    <section class="risk" aria-labelledby="h-risk">
-      <div class="risk-head"><span class="risk-tag">危險觀察指標</span><h2 id="h-risk">技嘉 GB300 伺服器流入上海</h2></div>
-      <p>這是首份 Blackwell 機櫃出現在中國資料中心的文件證據，也是第一次有台廠產品被點名。風險不只在技嘉：若查出台廠出貨流程有漏洞，美方可能對東南亞出貨收緊許可、要求更深的 KYC，甚至追究出貨商責任。</p>
-      <div class="risk-grid">
-        <div><b>已知事實</b><ul>
-          <li>彭博 11/27 依中國貸款文件報導：上海朔耀以一套 GB300 NVL72 機櫃抵押借款 9,600 萬元人民幣，保固序號追到技嘉。</li>
-          <li>技嘉 11/29 晚發重訊、11/30 開盤前說明：樣本機 2025 年底出貨給馬來西亞客戶，已取得出口許可、客戶簽有不得轉運與不得出租給中資的保證；之後仍有少量出貨給同一客戶。</li>
-          <li>技嘉稱無法證實序號出現在上海，尚未接到美方或台灣檢調聯繫；否認曾介紹黃仁勳與黃樂認識。</li>
-          <li>東南亞約占技嘉出貨 22%～25%；公司稱協助客戶申請美方許可可能延長交期，但不影響庫存與業績。</li>
-          <li>11/30 技嘉盤中最低 255 元（約 −6.8%），收 270.5 元（−1.10%），大盤同日漲 4.61%。（本頁 19:50 版誤把 11:49 盤中價 263 元當成收盤，已依鉅亨網收盤資料更正。）</li>
-          <li>路透：Megaspeed 印尼子公司 2024～2026 年進口的輝達硬體，供應商包括技嘉旗下 Giga Computing；技嘉不證實 Megaspeed 是否為客戶。路透另查到與黃樂有關的公司以最多 2.7 億美元 AI 伺服器與模組作為融資抵押，多數列在同一上海園區，但紀錄未證明含禁售晶片。</li>
-          <li>技嘉稱該馬來西亞客戶不是首次往來但合作時間較短、營收占比個位數；今年已換用可追查 3～4 層股東的 KYC 系統，並要求客戶揭露算力承租人。</li>
-          <li>技嘉總經理李宜泰：美系客戶要交付東南亞四國的訂單，須客戶提供最新許可文件才出貨；若馬來西亞客戶違約將求償、停止供貨或終止往來（工商時報 12/1）。</li>
-          <li>輝達 11/30 宣布要求非美國新興雲端商使用 Fleet Intelligence 工具，讓 BIS 稽核時可核對晶片身分與所在位置，並在全球落實商務部遠端存取新規；上游追查晶片流向的工具因此加強。</li>
-          <li>12/1 技嘉收 270 元（−0.18%），連兩日在大盤上漲時收黑；同日 AI 伺服器族群普遍轉弱（鉅亨網收盤）。</li>
-          <li>路透 12/1 依 Megaspeed 內部紀錄報導約 133 億美元輝達硬體合約，伺服器主要向浪潮相關的美國公司 Aivres 採購，報導未點名技嘉或其他台廠；紀錄無法確認設備最終使用者與是否取得許可。</li>
-          <li>國科會主委吳誠文 11/30 傍晚稱政府一定配合美方要求，若與美方達成協議且有必要，會與美方共同討論加嚴管制；目前未宣布新措施。</li>
-          <li>12/1 眾院閉門約談：依 Khanna 轉述，黃仁勳承認輝達把 Blackwell 賣給新加坡 Megaspeed（Khanna 稱依川普政府規定屬合法），但不知道有晶片流入中國，並稱若真流入是「許多人的集體責任」；目前公開報導未提到技嘉或其他台廠被點名，筆錄尚未公布。</li>
-          <li>彭博 12/1：司法部近幾週對輝達發出傳票，以證人身分協助調查晶片走私刑案，輝達不是調查對象；報導未點名個案或台廠。</li>
-          <li>日經亞洲 12/2：輝達十大 AI 伺服器供應商（含鴻海、廣達、緯創、緯穎、和碩、英業達、仁寶、技嘉、華碩、美超微）九家前三季自由現金流為負、第三季庫存都在多年高點；已核准訂單須重新做貿易合規審查，通常約 8 週以上，部分供應商要求預付 50%～100% 才排出貨。</li>
-          <li>12/2 技嘉收 265.5 元（−1.67%），盤中最高 278 元、最低 263 元，報導後連三個交易日收黑（鉅亨網收盤）；同日聯發科、緯穎、世芯-KY 等 AI 族群跌幅更大。</li>
-          <li>議員轉述（FT、新頭殼 12/2）：黃仁勳在眾院約談中承認部分輝達晶片被轉運到中國，但未說明型號、數量、路徑，也未說明是否與 Megaspeed 有關；目前公開報導仍未點名技嘉或其他台廠，筆錄尚未公布。</li>
-          <li>兩位共和黨主席轉述：黃仁勳多次說晶片出口事務由法務長 Teter 負責、部分客戶由亞洲營運主管審查，並稱不清楚 Megaspeed 取得多少輝達晶片（聯合新聞網 12/2）。東南亞客戶審查流程因此成為 12/2 Teter 約談與 12/3 參院聽證的焦點。</li>
-        </ul></div>
-        <div><b>接下來要看</b><ul>
-          <li>馬來西亞客戶身分，是否與 Megaspeed 或已列入實體清單的 Speedmatrix、MSFusion 有關；技嘉與 Megaspeed 印尼子公司的交易規模與時間。</li>
-          <li>美國商務部、司法部或台灣經濟部是否立案調查技嘉或其他出貨商；台灣政府是否與美方討論加嚴管制。</li>
-          <li>眾院約談筆錄（Mast 稱最快約談結束 24 小時後公布，截至台北 12/2 晚間仍未公布）是否提到技嘉或台廠出貨；12/2 Teter 約談是否說明東南亞客戶審查與被轉運晶片的來源；12/3 參院公開聽證是否追問台廠出貨與 KYC；司法部走私刑案是否點名東南亞客戶或出貨商。</li>
-          <li>技嘉 12 月營收與東南亞出貨是否因許可延後而下滑。</li>
-          <li>其他台廠（鴻海、廣達、緯創、英業達、華碩）是否被要求說明東南亞客戶。</li>
-        </ul></div>
-      </div>
-      <p class="note">來源：<a href="https://www.cna.com.tw/news/afe/202611300053.aspx" target="_blank" rel="noopener">中央社（11/30 11:25）</a>、<a href="https://news.tvbs.com.tw/tech/4058642" target="_blank" rel="noopener">TVBS（11/30 17:39）</a>、<a href="https://www.ctee.com.tw/news/20261130700584-430201" target="_blank" rel="noopener">工商時報（11/30）</a>、<a href="https://finance.yahoo.com/technology/articles/nvidia-blackwell-chips-turn-china-114546617.html" target="_blank" rel="noopener">Yahoo Finance 轉載彭博（11/27）</a>、<a href="https://www.cnyes.com/twstock/2376" target="_blank" rel="noopener">鉅亨網技嘉報價（11/30 收盤）</a>、<a href="https://www.jpost.com/international/article-916552" target="_blank" rel="noopener">Jerusalem Post 轉路透（11/30）</a>、<a href="https://www.tradingview.com/news/benzinga:28d24a63c094b:0-nvidia-s-banned-blackwell-ai-chips-reportedly-found-at-china-data-center-linked-to-alice-huang-gigabyte-denies-introducing-her-to-jensen-huang/" target="_blank" rel="noopener">Benzinga（11/30）</a>、<a href="https://www.chinatimes.com/realtimenews/20261130002454-260410" target="_blank" rel="noopener">中時新聞網（11/30 13:15）</a>、<a href="https://money.udn.com/money/story/7307/9911372" target="_blank" rel="noopener">經濟日報引中央社（11/30 18:01）</a>、<a href="https://www.ctee.com.tw/news/20261201700111-430502" target="_blank" rel="noopener">工商時報（12/1 03:00）</a>、<a href="https://www.engadget.com/2330953/nvidias-new-chief-compliance-officer-will-report-directly-to-jensen-huang/" target="_blank" rel="noopener">Engadget（11/30）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1201" target="_blank" rel="noopener">鉅亨網技嘉報價（12/1 收盤）</a>、<a href="https://www.cna.com.tw/news/aopl/202612010294.aspx" target="_blank" rel="noopener">中央社引路透（12/1 18:52）</a>、<a href="https://wkzo.com/2026/12/01/factbox-megaspeeds-13-billion-in-ai-computing-deals-what-internal-records-reveal/" target="_blank" rel="noopener">路透 Factbox（12/1）</a>、<a href="https://www.rawstory.com/jd-vance-jensen-huang-2678590413/" target="_blank" rel="noopener">Raw Story 引 CNN 專訪 Khanna（12/1 21:35 美東）</a>、<a href="https://brecorder.com/news/40451707/us-doj-sends-subpoenas-to-nvidia-for-help-in-chip-smuggling-probes-bloomberg-news-reports" target="_blank" rel="noopener">Business Recorder 引路透／彭博（12/2）</a>、<a href="https://udn.com/news/story/6811/9914868" target="_blank" rel="noopener">聯合新聞網引日經亞洲（12/2 10:37）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1202" target="_blank" rel="noopener">鉅亨網技嘉報價（12/2 收盤）</a>、<a href="https://newtalk.tw/news/view/2026-12-02/1075050" target="_blank" rel="noopener">新頭殼引 FT（12/2 16:05）</a>、<a href="https://udn.com/news/story/125066/9915519" target="_blank" rel="noopener">聯合新聞網整理包（12/2 13:38）</a>。</p>
-    </section>
     <nav class="topnav" aria-label="頁內導覽">
-      <a href="#h-risk">危險觀察指標</a>
       <a href="#h-tl">最新事件</a>
+      <a href="#h-risk">危險觀察指標</a>
       <a href="#h-next">後續重點事件</a>
       <a href="#h-idx">美股與台股指數</a>
       <a href="#h-price">輝達股價錨點</a>
@@ -209,6 +175,41 @@ h3.sub{font-family:var(--f-display);font-size:16px;margin:18px 0 8px}
       <button type="button" data-cat="放空" aria-pressed="false">放空機構</button>
     </div>
     <div id="tl" class="tl" style="margin-top:18px"></div>
+  </section>
+
+  <section class="risk" aria-labelledby="h-risk">
+      <div class="risk-head"><span class="risk-tag">危險觀察指標</span><h2 id="h-risk">技嘉 GB300 伺服器流入上海</h2></div>
+      <p>這是首份 Blackwell 機櫃出現在中國資料中心的文件證據，也是第一次有台廠產品被點名。風險不只在技嘉：若查出台廠出貨流程有漏洞，美方可能對東南亞出貨收緊許可、要求更深的 KYC，甚至追究出貨商責任。</p>
+      <div class="risk-grid">
+        <div><b>已知事實</b><ul>
+          <li>彭博 11/27 依中國貸款文件報導：上海朔耀以一套 GB300 NVL72 機櫃抵押借款 9,600 萬元人民幣，保固序號追到技嘉。</li>
+          <li>技嘉 11/29 晚發重訊、11/30 開盤前說明：樣本機 2025 年底出貨給馬來西亞客戶，已取得出口許可、客戶簽有不得轉運與不得出租給中資的保證；之後仍有少量出貨給同一客戶。</li>
+          <li>技嘉稱無法證實序號出現在上海，尚未接到美方或台灣檢調聯繫；否認曾介紹黃仁勳與黃樂認識。</li>
+          <li>東南亞約占技嘉出貨 22%～25%；公司稱協助客戶申請美方許可可能延長交期，但不影響庫存與業績。</li>
+          <li>11/30 技嘉盤中最低 255 元（約 −6.8%），收 270.5 元（−1.10%），大盤同日漲 4.61%。（本頁 19:50 版誤把 11:49 盤中價 263 元當成收盤，已依鉅亨網收盤資料更正。）</li>
+          <li>路透：Megaspeed 印尼子公司 2024～2026 年進口的輝達硬體，供應商包括技嘉旗下 Giga Computing；技嘉不證實 Megaspeed 是否為客戶。路透另查到與黃樂有關的公司以最多 2.7 億美元 AI 伺服器與模組作為融資抵押，多數列在同一上海園區，但紀錄未證明含禁售晶片。</li>
+          <li>技嘉稱該馬來西亞客戶不是首次往來但合作時間較短、營收占比個位數；今年已換用可追查 3～4 層股東的 KYC 系統，並要求客戶揭露算力承租人。</li>
+          <li>技嘉總經理李宜泰：美系客戶要交付東南亞四國的訂單，須客戶提供最新許可文件才出貨；若馬來西亞客戶違約將求償、停止供貨或終止往來（工商時報 12/1）。</li>
+          <li>輝達 11/30 宣布要求非美國新興雲端商使用 Fleet Intelligence 工具，讓 BIS 稽核時可核對晶片身分與所在位置，並在全球落實商務部遠端存取新規；上游追查晶片流向的工具因此加強。</li>
+          <li>12/1 技嘉收 270 元（−0.18%），連兩日在大盤上漲時收黑；同日 AI 伺服器族群普遍轉弱（鉅亨網收盤）。</li>
+          <li>路透 12/1 依 Megaspeed 內部紀錄報導約 133 億美元輝達硬體合約，伺服器主要向浪潮相關的美國公司 Aivres 採購，報導未點名技嘉或其他台廠；紀錄無法確認設備最終使用者與是否取得許可。</li>
+          <li>國科會主委吳誠文 11/30 傍晚稱政府一定配合美方要求，若與美方達成協議且有必要，會與美方共同討論加嚴管制；目前未宣布新措施。</li>
+          <li>12/1 眾院閉門約談：依 Khanna 轉述，黃仁勳承認輝達把 Blackwell 賣給新加坡 Megaspeed（Khanna 稱依川普政府規定屬合法），但不知道有晶片流入中國，並稱若真流入是「許多人的集體責任」；目前公開報導未提到技嘉或其他台廠被點名，筆錄尚未公布。</li>
+          <li>彭博 12/1：司法部近幾週對輝達發出傳票，以證人身分協助調查晶片走私刑案，輝達不是調查對象；報導未點名個案或台廠。</li>
+          <li>日經亞洲 12/2：輝達十大 AI 伺服器供應商（含鴻海、廣達、緯創、緯穎、和碩、英業達、仁寶、技嘉、華碩、美超微）九家前三季自由現金流為負、第三季庫存都在多年高點；已核准訂單須重新做貿易合規審查，通常約 8 週以上，部分供應商要求預付 50%～100% 才排出貨。</li>
+          <li>12/2 技嘉收 265.5 元（−1.67%），盤中最高 278 元、最低 263 元，報導後連三個交易日收黑（鉅亨網收盤）；同日聯發科、緯穎、世芯-KY 等 AI 族群跌幅更大。</li>
+          <li>議員轉述（FT、新頭殼 12/2）：黃仁勳在眾院約談中承認部分輝達晶片被轉運到中國，但未說明型號、數量、路徑，也未說明是否與 Megaspeed 有關；目前公開報導仍未點名技嘉或其他台廠，筆錄尚未公布。</li>
+          <li>兩位共和黨主席轉述：黃仁勳多次說晶片出口事務由法務長 Teter 負責、部分客戶由亞洲營運主管審查，並稱不清楚 Megaspeed 取得多少輝達晶片（聯合新聞網 12/2）。東南亞客戶審查流程因此成為 12/2 Teter 約談與 12/3 參院聽證的焦點。</li>
+        </ul></div>
+        <div><b>接下來要看</b><ul>
+          <li>馬來西亞客戶身分，是否與 Megaspeed 或已列入實體清單的 Speedmatrix、MSFusion 有關；技嘉與 Megaspeed 印尼子公司的交易規模與時間。</li>
+          <li>美國商務部、司法部或台灣經濟部是否立案調查技嘉或其他出貨商；台灣政府是否與美方討論加嚴管制。</li>
+          <li>眾院約談筆錄（Mast 稱最快約談結束 24 小時後公布，截至台北 12/2 晚間仍未公布）是否提到技嘉或台廠出貨；12/2 Teter 約談是否說明東南亞客戶審查與被轉運晶片的來源；12/3 參院公開聽證是否追問台廠出貨與 KYC；司法部走私刑案是否點名東南亞客戶或出貨商。</li>
+          <li>技嘉 12 月營收與東南亞出貨是否因許可延後而下滑。</li>
+          <li>其他台廠（鴻海、廣達、緯創、英業達、華碩）是否被要求說明東南亞客戶。</li>
+        </ul></div>
+      </div>
+      <p class="note">來源：<a href="https://www.cna.com.tw/news/afe/202611300053.aspx" target="_blank" rel="noopener">中央社（11/30 11:25）</a>、<a href="https://news.tvbs.com.tw/tech/4058642" target="_blank" rel="noopener">TVBS（11/30 17:39）</a>、<a href="https://www.ctee.com.tw/news/20261130700584-430201" target="_blank" rel="noopener">工商時報（11/30）</a>、<a href="https://finance.yahoo.com/technology/articles/nvidia-blackwell-chips-turn-china-114546617.html" target="_blank" rel="noopener">Yahoo Finance 轉載彭博（11/27）</a>、<a href="https://www.cnyes.com/twstock/2376" target="_blank" rel="noopener">鉅亨網技嘉報價（11/30 收盤）</a>、<a href="https://www.jpost.com/international/article-916552" target="_blank" rel="noopener">Jerusalem Post 轉路透（11/30）</a>、<a href="https://www.tradingview.com/news/benzinga:28d24a63c094b:0-nvidia-s-banned-blackwell-ai-chips-reportedly-found-at-china-data-center-linked-to-alice-huang-gigabyte-denies-introducing-her-to-jensen-huang/" target="_blank" rel="noopener">Benzinga（11/30）</a>、<a href="https://www.chinatimes.com/realtimenews/20261130002454-260410" target="_blank" rel="noopener">中時新聞網（11/30 13:15）</a>、<a href="https://money.udn.com/money/story/7307/9911372" target="_blank" rel="noopener">經濟日報引中央社（11/30 18:01）</a>、<a href="https://www.ctee.com.tw/news/20261201700111-430502" target="_blank" rel="noopener">工商時報（12/1 03:00）</a>、<a href="https://www.engadget.com/2330953/nvidias-new-chief-compliance-officer-will-report-directly-to-jensen-huang/" target="_blank" rel="noopener">Engadget（11/30）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1201" target="_blank" rel="noopener">鉅亨網技嘉報價（12/1 收盤）</a>、<a href="https://www.cna.com.tw/news/aopl/202612010294.aspx" target="_blank" rel="noopener">中央社引路透（12/1 18:52）</a>、<a href="https://wkzo.com/2026/12/01/factbox-megaspeeds-13-billion-in-ai-computing-deals-what-internal-records-reveal/" target="_blank" rel="noopener">路透 Factbox（12/1）</a>、<a href="https://www.rawstory.com/jd-vance-jensen-huang-2678590413/" target="_blank" rel="noopener">Raw Story 引 CNN 專訪 Khanna（12/1 21:35 美東）</a>、<a href="https://brecorder.com/news/40451707/us-doj-sends-subpoenas-to-nvidia-for-help-in-chip-smuggling-probes-bloomberg-news-reports" target="_blank" rel="noopener">Business Recorder 引路透／彭博（12/2）</a>、<a href="https://udn.com/news/story/6811/9914868" target="_blank" rel="noopener">聯合新聞網引日經亞洲（12/2 10:37）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1202" target="_blank" rel="noopener">鉅亨網技嘉報價（12/2 收盤）</a>、<a href="https://newtalk.tw/news/view/2026-12-02/1075050" target="_blank" rel="noopener">新頭殼引 FT（12/2 16:05）</a>、<a href="https://udn.com/news/story/125066/9915519" target="_blank" rel="noopener">聯合新聞網整理包（12/2 13:38）</a>。</p>
   </section>
 
   <section class="panel" aria-labelledby="h-next">

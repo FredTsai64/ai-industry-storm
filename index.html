@@ -143,6 +143,145 @@ h3.sub{font-family:var(--f-display);font-size:16px;margin:18px 0 8px}
 .card ul.lines li{margin:5px 0}
 .card ul.lines li b{color:var(--fg);font-weight:600}
 .impacts .card.wide{grid-column:1 / -1}
+.bub-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 28px;align-items:start}
+.bub-score b{font-family:var(--f-mono);font-size:40px;line-height:1}
+.bub-score span{color:var(--muted);font-size:14px}
+.bub-bar{position:relative;height:12px;border-radius:6px;margin:10px 0 4px;background:linear-gradient(90deg,var(--neg) 0 33%,var(--warn) 33% 66%,var(--pos) 66%)}
+.bub-bar i{position:absolute;top:-6px;width:4px;height:24px;margin-left:-2px;background:var(--fg);border-radius:2px}
+.bub-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.bub-l{display:grid;grid-template-columns:5em 1fr 7.5em;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.bub-t{height:9px;border-radius:5px;background:var(--neu-soft);overflow:hidden}
+.bub-t i{display:block;height:100%;border-radius:5px}
+.bub-l .num{text-align:right;font-family:var(--f-mono);font-size:12px}
+.bub-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.bub-steps div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--muted)}
+.bub-steps b{display:block;color:var(--fg);font-size:14px}
+.bub-steps .done{background:var(--neu-soft)}
+.bub-steps .now{border:2px solid var(--warn)}
+.bub-pill{display:inline-block;color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:0 8px;white-space:nowrap}
+.bub-tbl{min-width:1100px}
+.bub-tbl td.wrap{min-width:180px}
+</style>
+<style id="holo-theme">
+/* ===== Hologram 主題（覆蓋原配色與外觀，內容結構不變；漲紅跌綠語意保留） ===== */
+:root:root:root{
+  --bg:#030a12; --surface:rgba(6,28,44,.58); --fg:#dff7ff; --muted:#86b9cc; --line:rgba(0,229,255,.26);
+  --pos:#ff4f6e; --pos-soft:rgba(255,79,110,.15); --neg:#2dffab; --neg-soft:rgba(45,255,171,.12);
+  --neu:#93bfd0; --neu-soft:rgba(147,191,208,.12); --ink:#00e5ff;
+  --warn:#ffcb52; --warn-soft:rgba(255,203,82,.09);
+  --s-dow:#ffcb52; --s-spx:#c39bff; --s-ndq:#00e5ff; --s-tw:#2dffab;
+  --holo:#00e5ff; --holo2:#8a7dff; --glow:0 0 6px rgba(0,229,255,.55),0 0 18px rgba(0,229,255,.25);
+  color-scheme:dark;
+}
+html{background:#030a12}
+body{
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -8%,rgba(0,229,255,.20),transparent 65%),
+    radial-gradient(ellipse 60% 40% at 100% 100%,rgba(138,125,255,.14),transparent 60%),
+    radial-gradient(ellipse 50% 40% at 0% 70%,rgba(45,255,171,.06),transparent 60%),
+    #030a12 !important;
+  color:var(--fg);
+}
+/* 透視網格地板＋掃描線 */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,229,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.07) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);opacity:.55}
+.wrap{position:relative;z-index:1}
+.wrap::before{content:"";position:fixed;left:0;right:0;top:-160px;height:160px;pointer-events:none;z-index:41;
+  background:linear-gradient(180deg,transparent,rgba(0,229,255,.06) 60%,rgba(0,229,255,.14) 96%,transparent)}
+
+/* 標題：發光＋閃爍 */
+h1{color:#ecfdff;text-shadow:0 0 6px rgba(0,229,255,.9),0 0 22px rgba(0,229,255,.45),0 0 44px rgba(138,125,255,.3);letter-spacing:.04em;position:relative}
+h2{color:var(--holo);text-shadow:var(--glow);letter-spacing:.05em}
+h2::before{content:"▍";color:var(--holo2);margin-right:4px}
+h3.sub{color:#bdf4ff}
+.meta{color:var(--holo);letter-spacing:.12em;text-transform:uppercase}
+.meta::before{content:"● LIVE  ";color:var(--neg);text-shadow:0 0 8px var(--neg)}
+.lead{color:#a9d6e5}
+a{color:var(--holo)}
+
+/* 面板：玻璃感＋發光邊框＋四角括號＋光帶掃過 */
+.panel,.risk{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.panel,.risk{position:relative;border-radius:4px !important;
+  background-color:var(--surface) !important;
+  background-image:linear-gradient(105deg,transparent 42%,rgba(0,229,255,.08) 50%,transparent 58%);
+  background-size:260% 100%;background-repeat:no-repeat;
+  border:1px solid var(--line) !important;
+  box-shadow:inset 0 0 0 1px rgba(0,229,255,.06),inset 0 0 40px rgba(0,229,255,.05),0 0 24px rgba(0,229,255,.07)}
+.risk{border-color:rgba(255,203,82,.45) !important;box-shadow:inset 0 0 40px rgba(255,203,82,.06),0 0 24px rgba(255,203,82,.08)}
+.panel::before,.panel::after,.risk::before,.risk::after{content:"";position:absolute;width:18px;height:18px;pointer-events:none;border:2px solid var(--holo);filter:drop-shadow(0 0 4px var(--holo))}
+.panel::before,.risk::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.panel::after,.risk::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.risk::before,.risk::after{border-color:var(--warn);filter:drop-shadow(0 0 4px var(--warn))}
+.risk-tag{color:#1a1200 !important;box-shadow:0 0 12px rgba(255,203,82,.6)}
+
+/* 卡片與方塊 */
+.card,.tile{border-radius:4px !important;border-color:var(--line) !important;background:var(--surface) !important;transition:transform .2s,box-shadow .2s,border-color .2s}
+.card.pos{border-left:3px solid var(--pos) !important;box-shadow:-4px 0 14px -6px var(--pos)}
+.card.neg{border-right:3px solid var(--neg) !important;box-shadow:4px 0 14px -6px var(--neg)}
+.card.neu{border-top:2px solid var(--neu) !important}
+.card:hover,.tile:hover{transform:translateY(-2px);border-color:rgba(0,229,255,.55) !important;box-shadow:0 0 18px rgba(0,229,255,.22)}
+.card h3{color:#eafcff}
+.pill{box-shadow:0 0 8px currentColor;border:1px solid currentColor}
+.dot{box-shadow:0 0 8px currentColor}
+
+/* 時間軸中軸：能量流動 */
+.axis::before{background:linear-gradient(180deg,transparent,var(--holo),transparent) !important;background-size:100% 220px !important;width:2px !important;box-shadow:0 0 8px var(--holo)}
+.date{background:#04141f !important;border-color:var(--holo) !important;color:var(--holo);box-shadow:0 0 10px rgba(0,229,255,.35)}
+
+/* 按鈕與導覽 */
+.topnav a{background:rgba(0,229,255,.05) !important;color:var(--holo) !important;border:1px solid rgba(0,229,255,.6) !important;border-radius:3px !important;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);text-shadow:0 0 6px rgba(0,229,255,.6);letter-spacing:.04em}
+.topnav a:hover,.topnav a.go{background:rgba(0,229,255,.18) !important;color:#eaffff !important;box-shadow:inset 0 0 18px rgba(0,229,255,.35)}
+.controls button,.wfilter button{background:rgba(0,229,255,.04) !important;color:var(--fg) !important;border-color:var(--line) !important;border-radius:3px !important}
+.controls button[aria-pressed="true"],.wfilter button[aria-pressed="true"]{background:rgba(0,229,255,.2) !important;color:#eaffff !important;border-color:var(--holo) !important;box-shadow:0 0 12px rgba(0,229,255,.4)}
+.totop{background:rgba(0,229,255,.15) !important;color:var(--holo) !important;border:1px solid var(--holo) !important;box-shadow:0 0 16px rgba(0,229,255,.4) !important}
+
+/* 表格 */
+.upcoming th,.idx th,.watch th,.gtable th{color:var(--holo) !important;letter-spacing:.06em;border-bottom:1px solid rgba(0,229,255,.5) !important}
+.upcoming tr:hover td,.idx tr:hover td,.watch tr:hover td,.gtable tr:hover td{background:rgba(0,229,255,.06)}
+.tally div{border-left-color:var(--holo) !important}
+.tally b{color:#eafcff;text-shadow:0 0 10px rgba(0,229,255,.5)}
+.sbar{background:rgba(0,229,255,.1) !important}.sbar i{box-shadow:0 0 10px var(--holo)}
+
+/* 泡沫燈號區 */
+.bub-score b{color:#eafcff;text-shadow:0 0 14px rgba(0,229,255,.7)}
+.bub-bar{box-shadow:0 0 14px rgba(0,229,255,.25)}
+.bub-bar i{background:#fff !important;box-shadow:0 0 10px #fff,0 0 20px var(--holo)}
+.bub-t i,.bub-pill{box-shadow:0 0 10px currentColor}
+.bub-pill{color:#04121a !important}
+
+/* 風險層級標籤、對話框 */
+html .rlvl.l1{background:rgba(255,79,110,.16) !important;color:#ff9fb1 !important;box-shadow:0 0 8px rgba(255,79,110,.4)}
+html .rlvl.l2{background:rgba(255,160,60,.15) !important;color:#ffc58a !important;box-shadow:0 0 8px rgba(255,160,60,.35)}
+html .rlvl.l3{background:rgba(255,220,80,.13) !important;color:#ffe48a !important}
+.tile .rk,.rkline{color:var(--warn) !important}
+dialog,.dlg{background:#061826 !important;color:var(--fg);border:1px solid var(--holo) !important;box-shadow:0 0 30px rgba(0,229,255,.3)}
+
+/* 動態效果（系統設定「減少動態」時全部關閉） */
+@media (prefers-reduced-motion:no-preference){
+  .wrap::before{animation:holo-sweep 9s linear infinite}
+  h1{animation:holo-flicker 7s infinite}
+  .axis::before{animation:holo-flow 3.5s linear infinite}
+  .meta::before{animation:holo-blink 1.4s steps(2) infinite}
+  .panel::before,.panel::after,.risk::before,.risk::after{animation:holo-pulse 3s ease-in-out infinite}
+  .wrap>*{animation:holo-in .7s cubic-bezier(.2,.7,.2,1) both}
+  .wrap>*:nth-child(2){animation-delay:.08s}.wrap>*:nth-child(3){animation-delay:.16s}.wrap>*:nth-child(4){animation-delay:.24s}
+  .wrap>*:nth-child(5){animation-delay:.32s}.wrap>*:nth-child(6){animation-delay:.4s}.wrap>*:nth-child(n+7){animation-delay:.48s}
+  .panel,.risk{animation:holo-in .7s cubic-bezier(.2,.7,.2,1) both,holo-shine 11s ease-in-out 1s infinite}
+  .bub-bar i{animation:holo-pulse 2s ease-in-out infinite}
+}
+@keyframes holo-sweep{0%{transform:translateY(0)}100%{transform:translateY(calc(100vh + 320px))}}
+@keyframes holo-shine{0%,60%{background-position:130% 0}100%{background-position:-130% 0}}
+@keyframes holo-flow{0%{background-position:0 -220px}100%{background-position:0 220px}}
+@keyframes holo-blink{50%{opacity:.2}}
+@keyframes holo-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes holo-in{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes holo-flicker{0%,18%,22%,62%,64%,100%{opacity:1}20%{opacity:.55}63%{opacity:.7}}
+@media print{body::before,body::after,.wrap::before{display:none}}
 </style>
 
 <div class="wrap">
@@ -154,6 +293,7 @@ h3.sub{font-family:var(--f-display);font-size:16px;margin:18px 0 8px}
     <nav class="topnav" aria-label="頁內導覽">
       <a href="#h-tl">最新事件</a>
       <a href="#h-risk">危險觀察指標</a>
+      <a href="#h-bubble">泡沫風險燈號</a>
       <a href="#h-next">後續重點事件</a>
       <a href="#h-idx">美股與台股指數</a>
       <a href="#h-price">輝達股價錨點</a>
@@ -294,6 +434,50 @@ h3.sub{font-family:var(--f-display);font-size:16px;margin:18px 0 8px}
       <p class="note">來源：<a href="https://fortune.com/2026/12/04/nvidia-investigation-jay-puri-cenly-chen-jensen-alice-super-micro-computer/" target="_blank" rel="noopener">Fortune（12/4 19:45 美東）</a>、<a href="https://stockanalysis.com/news/nvidia-delays-10-q-material-weaknesses/" target="_blank" rel="noopener">StockAnalysis（12/4 17:48 美東）</a>、<a href="https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues/" target="_blank" rel="noopener">TechCrunch（12/4 17:29 太平洋）</a>、<a href="https://udn.com/news/story/125066/9921603" target="_blank" rel="noopener">經濟日報／聯合新聞網（12/5 09:45）</a>、<a href="https://news.vocofm.com/%E7%94%A2%E6%A5%AD%E7%A7%91%E6%8A%80/215701/" target="_blank" rel="noopener">VOCO（12/5 06:15）</a>、<a href="https://www.nownews.com/news/6898375" target="_blank" rel="noopener">NOWnews（12/5 11:32）</a>、<a href="https://news.vocofm.com/%E8%B2%A1%E7%B6%93%E6%96%B0%E8%81%9E/215718/" target="_blank" rel="noopener">VOCO 美股收盤（12/5 09:00）</a>、<a href="https://www.businesstoday.com.tw/article/category/183008/post/202612050002/" target="_blank" rel="noopener">今周刊（台指期夜盤，12/5）</a>、<a href="https://www.cna.com.tw/news/aopl/202612050042.aspx" target="_blank" rel="noopener">中央社（逐字稿，12/5 10:19）</a>、<a href="https://www.cbsnews.com/news/jensen-huang-transcript-release/" target="_blank" rel="noopener">CBS（逐字稿，12/4 19:11 美東）</a>、<a href="https://whbl.com/2026/12/04/nvidias-huang-to-appear-before-us-house-intelligence-panel-on-december-10/" target="_blank" rel="noopener">路透（眾院情報委員會，12/4）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1204e" target="_blank" rel="noopener">鉅亨網技嘉報價（12/4 收盤）</a>、<a href="https://www.cna.com.tw/news/afe/202611300053.aspx" target="_blank" rel="noopener">中央社（技嘉說明，11/30）</a>、<a href="https://www.aichatdaily.com/ai-security/congress-nears-tougher-china-ai-chip-export-curbs" target="_blank" rel="noopener">AI Chat Daily（NDAA，12/4）</a>、<a href="https://news.cnyes.com/news/id/6681442" target="_blank" rel="noopener">鉅亨網（仁寶華碩傳聞，12/5 12:42）</a>、<a href="https://cryptobriefing.com/nvidia-reviews-taiwan-shipments-export-rules/" target="_blank" rel="noopener">Crypto Briefing（12/4 16:55 美東）</a>、<a href="https://udn.com/news/story/7240/9922321" target="_blank" rel="noopener">經濟日報（供應鏈說法，12/5 17:39）</a>、<a href="https://thenextweb.com/news/taiwan-indicts-nvidia-manager-chip-smuggling-eu-gap" target="_blank" rel="noopener">TNW（台灣起訴案，2026/8/24）</a>、<a href="https://www.taipeitimes.com/News/front/archives/2026/12/06/2003868960" target="_blank" rel="noopener">Taipei Times（經濟部，12/6）</a>、<a href="https://udn.com/news/story/125066/9922670" target="_blank" rel="noopener">聯合報（供應鏈說法，12/6 01:39）</a>、<a href="https://www.chinatimes.com/realtimenews/20261206000043-260410" target="_blank" rel="noopener">中時新聞網（12/6 05:00）</a>、<a href="https://tech.tvbs.com.tw/money/4061323" target="_blank" rel="noopener">TVBS（12/6 09:21）</a>、<a href="https://asiatimes.com/2026/11/taiwan-to-criminalize-nvidia-ai-chip-smuggling-to-china/" target="_blank" rel="noopener">Asia Times（修法草案，11/3）</a>、<a href="https://www.cna.com.tw/news/afe/202612060063.aspx" target="_blank" rel="noopener">中央社（仁寶華碩否認，12/6 12:43）</a>、<a href="https://udn.com/news/story/7240/9923251" target="_blank" rel="noopener">經濟日報（仁寶華碩公告，12/6）</a>、<a href="https://www.ctee.com.tw/news/20261206700408-430502" target="_blank" rel="noopener">工商時報（黎方國，12/6 13:34）</a>、<a href="https://www.cna.com.tw/news/afe/202612050152.aspx" target="_blank" rel="noopener">中央社（鴻海 11 月營收，12/5 16:33）</a>、<a href="https://finance.ettoday.net/news/3284518" target="_blank" rel="noopener">ETtoday（12/7 09:49）</a>、<a href="https://news.cnyes.com/news/id/6682459" target="_blank" rel="noopener">鉅亨網（12/7 10:27）</a>、<a href="https://uk.finance.yahoo.com/news/taiwan-stocks-tumble-5-nvidia-013108846.html" target="_blank" rel="noopener">彭博（12/7）</a>、<a href="https://www.ctee.com.tw/news/20261207700040-430502" target="_blank" rel="noopener">工商時報（五國暫停，12/7）</a>、<a href="https://udn.com/news/story/7240/9923882" target="_blank" rel="noopener">經濟日報（鴻海廣達緯創，12/7）</a>、<a href="https://www.nbcnews.com/meet-the-press/transcripts/meet-press-december-6-2026-rcna613090" target="_blank" rel="noopener">NBC（Blanche，12/6）</a>、<a href="https://seekingalpha.com/news/4679811-doj-probes-former-megaspeed-executive-as-nvidia-faces-congressional-scrutiny" target="_blank" rel="noopener">Seeking Alpha 引 CBS（12/6）</a>、<a href="https://www.yahoo.com/news/us/articles/taiwan-working-us-investigate-transshipment-232544021.html" target="_blank" rel="noopener">路透（經濟部，12/6 23:25 UTC）</a>、<a href="https://news.cnyes.com/news/id/6682116" target="_blank" rel="noopener">鉅亨網（經濟部三點，12/6 23:08）</a>、<a href="https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E6%94%B6%E8%B7%8C2077%E9%BB%9E%E5%89%B5%E5%8F%B2%E4%B8%8A%E7%AC%AC4%E5%A4%A7%E8%B7%8C%E9%BB%9E-%E5%8F%B0%E7%A9%8D%E9%9B%BB%E8%B7%8C120%E5%85%83-065500531.html" target="_blank" rel="noopener">上報（台股 12/7 收盤）</a>、<a href="https://www.nownews.com/news/6898835" target="_blank" rel="noopener">NOWnews（12/7 13:51）</a>、<a href="https://www.marketscreener.com/news/takeaways-from-nvidia-lawyer-s-testimony-on-china-chip-sales-ce7851d3de8bf022" target="_blank" rel="noopener">路透（Teter 逐字稿，12/7 19:48 美東）</a>、<a href="https://news.cnyes.com/news/id/6683820" target="_blank" rel="noopener">鉅亨網（美超微交易，12/8 10:40）</a>、<a href="https://www.cna.com.tw/news/afe/202612080052.aspx" target="_blank" rel="noopener">中央社（台股 12/8 盤中，10:56）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1208e" target="_blank" rel="noopener">鉅亨網個股收盤報價（12/8）</a>、<a href="https://www.cna.com.tw/news/afe/202612080135.aspx" target="_blank" rel="noopener">中央社（台股 12/8 收盤，14:10）</a>、<a href="https://www.chinatimes.com/realtimenews/20261208004197-260410" target="_blank" rel="noopener">中時（經長，12/8 18:48）</a>、<a href="https://news.tvbs.com.tw/life/4062599" target="_blank" rel="noopener">TVBS（經長，12/8 19:15）</a>、<a href="https://udn.com/news/story/125066/9926305" target="_blank" rel="noopener">聯合報引路透（股東訴訟，12/8 08:44）</a>、<a href="https://fortune.com/2026/12/08/nvidia-sec-filings-jensen-huang-26-billion-tax-strategy/" target="_blank" rel="noopener">Fortune（Form 4 更正，12/8）</a>、<a href="https://www.cna.com.tw/news/aopl/202612090007.aspx" target="_blank" rel="noopener">中央社（追加起訴，12/9 04:08）</a>、<a href="https://www.ksat.com/business/2026/12/08/chinese-ceo-working-on-behalf-of-megaspeed-diverted-nvidia-ai-chips-to-china-us-indictment-alleges/" target="_blank" rel="noopener">AP（追加起訴，12/8）</a>、<a href="https://wtbx.com/2026/12/08/us-house-set-to-consider-defense-bill-with-new-china-chip-restrictions/" target="_blank" rel="noopener">路透（NDAA 文本，12/8）</a>、<a href="https://finance.ettoday.net/news/3285801" target="_blank" rel="noopener">ETtoday（NDAA，12/9 10:53）</a>、<a href="https://www.cna.com.tw/news/afe/202612080307.aspx" target="_blank" rel="noopener">中央社（11 月營收，12/8 20:34）</a>、<a href="https://udn.com/news/story/6811/9928397" target="_blank" rel="noopener">聯合報引 Semafor（12/9 02:39）</a>、<a href="https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E7%9B%A4%E4%B8%AD%E8%B7%8C%E9%80%BE650%E9%BB%9E-%E5%8F%B0%E7%A9%8D%E9%9B%BB%E6%8C%AB30%E5%85%83-031308730.html" target="_blank" rel="noopener">Yahoo 新聞（台股 12/9 盤中）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1209m" target="_blank" rel="noopener">鉅亨網個股盤中報價（12/9）</a>、<a href="https://udn.com/news/story/7251/9928610" target="_blank" rel="noopener">中央社（12/8 法人，12/9 08:30）</a>、<a href="https://www.cna.com.tw/news/afe/202612090131.aspx" target="_blank" rel="noopener">中央社（台股 12/9 收盤，13:42）</a>、<a href="https://finance.ettoday.net/news/3285937" target="_blank" rel="noopener">ETtoday（12/9 收盤，13:34）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1209e" target="_blank" rel="noopener">鉅亨網個股收盤報價（12/9）</a>、<a href="https://vocus.cc/article/6b19449ffd89780001604640" target="_blank" rel="noopener">方格子（12/9 法人）</a>、<a href="https://www.yahoo.com/news/us/articles/megaspeed-executives-were-contact-chinas-170649312.html" target="_blank" rel="noopener">MeidasTouch 引《紐時》（12/8）</a>、<a href="https://www.cnbc.com/2026/12/09/megaspeed-nvidia-china-spy-chip-diversion.html" target="_blank" rel="noopener">CNBC（12/9）</a>、<a href="https://www.chinatimes.com/realtimenews/20261209001862-260410" target="_blank" rel="noopener">中時（PwC 傳聞，12/9 10:56）</a>、<a href="https://money.udn.com/money/story/5599/9929228" target="_blank" rel="noopener">經濟日報引 WSJ（12/9 11:54）</a>、<a href="https://tech.tvbs.com.tw/money/4062773" target="_blank" rel="noopener">TVBS（經長，12/9 10:45）</a>、<a href="https://abmedia.io/nvidia-10q-q3-fy2027-filed" target="_blank" rel="noopener">鏈新聞（10-Q，12/10 05:48）</a>、<a href="https://finance.ettoday.net/news/3286422" target="_blank" rel="noopener">ETtoday（10-Q，12/10 10:46）</a>、<a href="https://finance.yahoo.com/technology/article/nvidia-files-delayed-10-q-revealing-multiple-securities-lawsuits-related-to-megaspeed-jensen-huangs-salary-falls-to-1-221136843.html" target="_blank" rel="noopener">Yahoo Finance（10-Q、8-K，12/9 14:05 太平洋）</a>、<a href="https://udn.com/news/story/7240/9931524" target="_blank" rel="noopener">聯合報（葉培城，12/10 11:08）</a>、<a href="https://udn.com/news/story/7240/9931561" target="_blank" rel="noopener">聯合報（葉培城，12/10 11:16）</a>、<a href="https://www.chinatimes.com/realtimenews/20261210002335-260410" target="_blank" rel="noopener">中時（伺服器股，12/10 11:34）</a>、<a href="https://cna.com.tw/news/afe/202612100059.aspx" target="_blank" rel="noopener">中央社（台股 12/10 盤中）</a>、<a href="https://news.cnyes.com/news/id/6686570" target="_blank" rel="noopener">鉅亨網（美股 12/9 收盤，12/10 05:47）</a>、<a href="https://www.news4jax.com/business/2026/12/09/megaspeed-distances-itself-from-chinese-ceo-accused-in-scheme-to-divert-nvidia-chips-to-china/" target="_blank" rel="noopener">AP（Megaspeed 聲明，12/9）</a>、<a href="https://www.cbsnews.com/news/nvidia-jensen-huang-house-intelligence-committee-classified-hearing/" target="_blank" rel="noopener">CBS（情報委員會，12/10）</a>、<a href="https://www.alternet.org/huang-2678689651/" target="_blank" rel="noopener">Alternet（議員反應，12/10）</a>、<a href="https://chinatimes.com/realtimenews/20261211002044-260408" target="_blank" rel="noopener">中時（12/11 11:15）</a>、<a href="https://hk.finance.yahoo.com/news/%E8%BC%9D%E9%81%94ceo%E9%BB%83%E4%BB%81%E5%8B%B3%E8%87%B4%E7%BE%8E%E5%9C%8B%E7%9C%BE%E8%AD%B0%E9%99%A2%E6%83%85%E5%A0%B1%E5%A7%94%E5%93%A1%E6%9C%83%E8%81%B2%E6%98%8E%E5%85%A8%E6%96%87-191502242.html" target="_blank" rel="noopener">彭博轉載聲明全文（12/10）</a>、<a href="https://time.news/nvidia-ceo-huang-retains-ownership-of-ai-systems-to-stop-chip-diversion/" target="_blank" rel="noopener">Time News（12/11）</a>、<a href="https://finance.ettoday.net/news/3286822" target="_blank" rel="noopener">ETtoday（技嘉重訊，12/10）</a>、<a href="https://tech.tvbs.com.tw/money/4063780" target="_blank" rel="noopener">TVBS（技嘉，12/11 10:10）</a>、<a href="https://world.storm.mg/articles/1189588" target="_blank" rel="noopener">風傳媒（庫存，12/10）</a>、<a href="https://chipdispatch.com/articles/197224-house-vote-leaves-chip-export-controls-in-ndaa-limbo" target="_blank" rel="noopener">Chip Dispatch（NDAA，12/11）</a>、<a href="https://www.cna.com.tw/news/afe/202612100136.aspx" target="_blank" rel="noopener">中央社（台積電 11 月營收，12/10）</a>、<a href="https://www.cna.com.tw/news/afe/202612110051.aspx" target="_blank" rel="noopener">中央社（台股 12/11 盤中，10:24）</a>、<a href="https://www.cna.com.tw/news/afe/202612110129.aspx" target="_blank" rel="noopener">中央社（台股 12/11 收盤，14:19）</a>、<a href="https://udn.com/news/story/7251/9935000" target="_blank" rel="noopener">聯合報（金管會、法人，12/11 18:34）</a>、<a href="https://vocus.cc/article/6b1bed78fd897800011e3fab" target="_blank" rel="noopener">方格子（12/11 跌停家數）</a>、<a href="https://news.nextapple.com/finance/20261213/F6ADD50A92753C67DC2D9C1399AD1DED" target="_blank" rel="noopener">壹蘋（只租不售，12/13 16:47）</a>、<a href="https://www.brecorder.com/news/40453294/alice-boss-huang-ran-a-megaspeed-linked-chinese-firm-for-months-after-her-official-departure-it-didnt-end-well" target="_blank" rel="noopener">Business Recorder 轉載路透（黃樂，12/12）</a>、<a href="https://www.courthousenews.com/senate-passes-stopgap-funding-narrowly-staving-off-latest-government-shutdown/" target="_blank" rel="noopener">Courthouse News（臨時撥款，12/11）</a>、<a href="https://tech.tvbs.com.tw/money/4064882" target="_blank" rel="noopener">TVBS（技嘉降評，12/14 09:59）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1214m" target="_blank" rel="noopener">鉅亨網個股盤中報價（12/14 11:45～11:53）</a>、<a href="https://cna.com.tw/news/aopl/202612140254.aspx" target="_blank" rel="noopener">中央社引《華郵》（12/14 19:48）</a>、<a href="https://businessupturn.com/usa/money/us-markets/nvidia-faces-fresh-export-threat-as-bipartisan-senators-urge-lutnick-to-revoke-china-and-southeast-asia-licenses/" target="_blank" rel="noopener">Business Upturn（12/14 07:34 美東）</a>、<a href="https://www.cna.com.tw/news/afe/202612140145.aspx" target="_blank" rel="noopener">中央社（台股 12/14 收盤，15:13）</a>、<a href="https://vocus.cc/article/6b1fa605fd897800010e6c53" target="_blank" rel="noopener">方格子（12/14 法人）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1214" target="_blank" rel="noopener">鉅亨網個股收盤報價（12/14）</a>、<a href="https://www.mirrormedia.mg/external/setn_1955690" target="_blank" rel="noopener">鏡週刊轉三立（技嘉，12/14 19:39）</a>、<a href="https://tw.stock.yahoo.com/news/%E9%BB%83%E4%BB%81%E5%8B%B3%E9%A2%A8%E6%B3%A2%E8%97%8F8%E5%80%8B%E6%9C%88%E5%85%A7%E6%83%85-%E7%BE%8E%E7%9C%BE%E9%99%A2%E8%BF%BD%E6%9F%A5%E7%9B%A7%E6%AF%94%E6%AD%90-%E6%A9%9F%E5%AF%86%E5%82%99%E5%BF%98%E9%8C%84-%E4%B8%8D%E4%BA%A4%E6%81%90%E7%99%BC%E5%82%B3%E7%A5%A8-034500234.html" target="_blank" rel="noopener">FTNN 經 Yahoo（Himes，12/13 19:45）</a>、<a href="https://www.mirrormedia.mg/external/setn_1950777" target="_blank" rel="noopener">鏡週刊轉三立（國安基金公聽會）</a>、<a href="https://thecompanychronicle.com/story/senators-lutnick-revoke-nvidia-china-chip-licenses-december-14-2026" target="_blank" rel="noopener">The Company Chronicle（參議員信函，12/14 16:02 美東）</a>、<a href="https://www.ctee.com.tw/news/20261214701056-430201" target="_blank" rel="noopener">工商時報（花旗降評技嘉，12/14 12:35）</a>、<a href="https://udn.com/news/story/7252/9939949" target="_blank" rel="noopener">經濟日報（花旗目標價 230 元）</a>、<a href="https://uanalyze.com.tw/articles/6609863572" target="_blank" rel="noopener">理財寶（技嘉 12/15 盤中，11:07）</a>、<a href="https://news.cnyes.com/news/id/6692871" target="_blank" rel="noopener">鉅亨網（美股 12/14 收盤，12/15 05:44）</a>、<a href="https://udn.com/news/story/125066/9940545" target="_blank" rel="noopener">經濟日報（輝達目標價下修，12/15 09:56）</a>、<a href="https://www.cna.com.tw/news/afe/202612150062.aspx" target="_blank" rel="noopener">中央社（台股 12/15 盤中，11:06）</a>、<a href="https://udn.com/news/story/6811/9940476" target="_blank" rel="noopener">聯合報引《紐時》（白宮電話，12/15 09:23）</a>、<a href="https://freemalaysiatoday.com/category/business/2026/12/15/nvidia-halts-china-shipments-of-several-ai-chips-that-meet-us-export-rules" target="_blank" rel="noopener">Free Malaysia Today 轉載路透（輝達暫停對中出貨，12/15 16:50）</a>、<a href="https://www.ettoday.net/news/20261215/3289141.htm" target="_blank" rel="noopener">ETtoday（12/15 15:24）</a>、<a href="https://tomshardware.com/tech-industry/policy/nvidia-suspends-china-shipments-of-ai-chips-permitted-under-us-export-rules-cancels-planned-rtx-pro-5500-servers-move-comes-amid-heightened-scrutiny-on-firms-china-business" target="_blank" rel="noopener">Tom's Hardware 引路透</a>、<a href="https://www.cna.com.tw/news/afe/202612150145.aspx" target="_blank" rel="noopener">中央社（台股 12/15 收盤，13:56）</a>、<a href="https://udn.com/news/story/7251/9941506" target="_blank" rel="noopener">聯合報（12/15 法人，15:21）</a>、<a href="https://money.udn.com/money/story/5607/9941296" target="_blank" rel="noopener">經濟日報（12/15 收盤，14:02）</a>、<a href="https://www.chinatimes.com/realtimenews/20261215002768-260410" target="_blank" rel="noopener">中時（12/15 收盤，13:37）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1215" target="_blank" rel="noopener">鉅亨網個股收盤報價（12/15）</a>、<a href="https://www.ettoday.net/news/20261215/3289076.htm" target="_blank" rel="noopener">ETtoday（G20 晚宴，12/15 14:38）</a>、<a href="https://news.cnyes.com/news/id/6693675" target="_blank" rel="noopener">鉅亨網（G20 晚宴，12/15 09:05）</a>、<a href="https://www.cna.com.tw/news/afe/202612160076.aspx" target="_blank" rel="noopener">中央社（台股 12/16 盤中，11:12）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1216m" target="_blank" rel="noopener">鉅亨網個股盤中報價（12/16 11:5x）</a>、<a href="https://www.cmoney.tw/notes/note-detail.aspx?nid=1310293" target="_blank" rel="noopener">CMoney（主機板族群，12/16 10:50）</a>、<a href="https://udn.com/news/story/6811/9942604" target="_blank" rel="noopener">經濟日報（美股 12/15 收盤，12/16 07:12）</a>、<a href="https://udn.com/news/story/6811/9942589" target="_blank" rel="noopener">中央社（輝達，12/16 06:32）</a>、<a href="https://www.cna.com.tw/news/afe/202612160021.aspx" target="_blank" rel="noopener">中央社（ADR 與夜盤，12/16 07:58）</a>、<a href="https://www.washingtonexaminer.com/news/white-house/4835528/trump-jensen-huang-china/" target="_blank" rel="noopener">Washington Examiner（川普，12/15）</a>、<a href="https://www.inquisitr.com/trump-talked-xi-jensen-huang-nvidia/" target="_blank" rel="noopener">Inquisitr（川普，12/15）</a>、<a href="https://www.cna.com.tw/news/aopl/202612160041.aspx" target="_blank" rel="noopener">中央社引《紐時》（12/16 09:38）</a>、<a href="https://www.jpost.com/international/article-918353" target="_blank" rel="noopener">Jerusalem Post 轉載路透</a>、<a href="https://www.vlsi.kr/en/ndaa-rule-fails-again-flash-en/" target="_blank" rel="noopener">vlsi.kr（NDAA 第二次表決）</a>、<a href="https://en.oninvest.com/article/protection-against-defaults-by-it-giants-has-become-cheaper-thanks-to-oracle-coreweave-was-not-affected-by-this" target="_blank" rel="noopener">Oninvest 引彭博（CDS，12/15）</a>、<a href="https://www.tradingkey.com/news/market-movers/262349968-market-movers-crwv-20261215" target="_blank" rel="noopener">TradingKey（CoreWeave，12/15）</a>、<a href="https://www.cna.com.tw/news/afe/202612160186.aspx" target="_blank" rel="noopener">中央社（12/16 法人，15:08）</a>、<a href="https://www.mirrormedia.mg/external/setn_1956634" target="_blank" rel="noopener">鏡週刊轉三立（12/16 收盤）</a>、<a href="https://vocus.cc/article/6b225cdefd89780001b42248" target="_blank" rel="noopener">方格子（12/16 盤後）</a>、<a href="https://www.cnyes.com/twstock/2376?d=1216e" target="_blank" rel="noopener">鉅亨網個股收盤報價（12/16）</a>、<a href="https://news.tvbs.com.tw/world/4066215" target="_blank" rel="noopener">TVBS（CNBC 與紐時說法，12/16 17:08）</a>、<a href="https://www.chinatimes.com/realtimenews/20261216003962-260408" target="_blank" rel="noopener">中時（12/16 17:57）</a>、<a href="https://fortune.com/2026/12/16/nvidia-jensen-huang-affairs-slovenian-taiwan-security-clearances/" target="_blank" rel="noopener">Fortune（12/16 06:30 美東）</a>、<a href="https://en.oninvest.com/article/top-stories-this-morning-huang-s-new-confessions-oracle-to-refund-customers-more-than-13-billion" target="_blank" rel="noopener">Oninvest（12/16）</a>、<a href="https://finance.yahoo.com/technology/ai/articles/exclusive-inspur-linked-firms-shipped-030312210.html" target="_blank" rel="noopener">Yahoo Finance 轉載路透（浪潮，12/15 19:03 太平洋）</a>、<a href="https://www.tradingview.com/news/seekingalpha:50b30e478094b:0-oracle-to-refund-13-3b-after-canceling-contracts-due-to-u-s-ai-chip-rules/" target="_blank" rel="noopener">Seeking Alpha 經 TradingView（甲骨文退款）</a>、<a href="https://www.cna.com.tw/news/afe/202612160031.aspx" target="_blank" rel="noopener">中央社（台積電德州，12/16 09:13）</a>。</p>
   </section>
 
+  <section class="panel" aria-labelledby="h-bubble">
+    <h2 id="h-bubble">AI 泡沫風險燈號（加權版）</h2>
+    <p class="note" style="margin:0 0 12px">把 AI 融資泡沫拆成需求端、融資端、總經政策、台股端四層 12 個訊號，依重要性加權（綠燈 0、黃燈算一半、紅燈拿滿該訊號權重，滿分 100）。這裡的燈號是交通號誌意義：<b>紅＝危險</b>，和本頁其他地方的「漲紅跌綠」不同。資料截至 2026-12-18 午間；完整圖表、跌幅對照與 GPU 租價走勢見 <a href="https://claude.ai/artifact/UGspW5zmfZFVmPYtVoQg6A" target="_blank" rel="noopener">AI 泡沫風險追蹤儀表板</a>。研究參考，非投資建議。</p>
+    <div class="bub-top">
+      <div><div class="bub-score"><b>43</b> <span>／100 · 警戒區</span></div>
+        <div class="bub-bar"><i style="left:43%"></i></div>
+        <div class="bub-scale"><span>改善</span><span>警戒</span><span>接近破裂</span></div>
+        <p class="note" style="margin:6px 0 0">原始等權版為 50 分；加權版補上原本列為灰燈的 GPU 租價與雲端資本支出（兩者實際都是綠燈），並依重要性給權重。</p></div>
+      <div><b style="font-size:13px">四層壓力（得分 / 該層權重）</b><div class="bub-l"><span>需求端</span><div class="bub-t"><i style="width:25%;background:var(--neg)"></i></div><span class="num">10 / 40（25%）</span></div><div class="bub-l"><span>融資端</span><div class="bub-t"><i style="width:60%;background:var(--warn)"></i></div><span class="num">18 / 30（60%）</span></div><div class="bub-l"><span>總經政策</span><div class="bub-t"><i style="width:50%;background:var(--warn)"></i></div><span class="num">7.5 / 15（50%）</span></div><div class="bub-l"><span>台股端</span><div class="bub-t"><i style="width:50%;background:var(--warn)"></i></div><span class="num">7.5 / 15（50%）</span></div></div>
+    </div>
+    <p style="margin:14px 0 8px"><b>判讀：</b>錢變貴、變難借，但 AI 需求大致還在。目前像 2000 年泡沫的第 2 步「最弱一環出事」，還不是第 3 步「大客戶砍資本支出」。需求端唯一的紅燈是 OpenAI：年化營收約 500 億美元、連兩個月沒成長，而輝達對其俄亥俄園區的 1,050 億美元擔保與甲骨文的訂單都綁在它身上，是串起融資與需求的關鍵節點。另外美光 12/17 財報雖創新高，但坦言融資問題影響需求展望，是需求端的新警訊，下次更新時要看是否擴散。</p>
+    <div class="bub-steps">
+      <div class="done"><b>1 升息、資金收緊</b>已發生：9 月、12 月兩度升息</div>
+      <div class="now"><b>2 最弱一環出事</b>進行中：Nscale 停工、銀行折價賣甲骨文貸款</div>
+      <div><b>3 大客戶砍資本支出</b>未發生：2027 共識仍上調，1 月底財報確認</div>
+      <div><b>4 供應鏈獲利崩</b>未發生：台積電 11 月營收年增 63.5%</div>
+    </div>
+    <h3 class="sub">12 個訊號</h3>
+    <div class="tablebox"><table class="upcoming watch bub-tbl" style="border-collapse:collapse;width:100%">
+      <thead><tr><th>層</th><th>訊號</th><th class="num">權重</th><th>燈號</th><th>目前讀數</th><th>轉綠條件</th><th>轉紅條件</th></tr></thead>
+      <tbody>
+        <tr><td>需求端</td><td><b>OpenAI 營收 vs 算力承諾</b></td><td class="num">10</td><td><span class="bub-pill" style="background:var(--pos)">紅燈</span></td><td class="wrap">年化營收約 500 億美元，9–11 月沒成長，比內部預估低約 2 成；2030 年前算力承諾約 7,500 億美元（<a href="https://beinsure.com/news/openai-falls-20-short-of-revenue-target/" target="_blank" rel="noopener">來源</a>，11/30）</td><td class="wrap">年化營收恢復成長，或完成新一輪募資／IPO</td><td class="wrap">連續 3 個月持平、募資受阻或承諾延後</td></tr>
+        <tr><td>需求端</td><td><b>雲端巨頭資本支出指引</b></td><td class="num">12</td><td><span class="bub-pill" style="background:var(--neg)">綠燈</span></td><td class="wrap">2027 年市場共識約 1.1–1.2 兆美元，尚無大廠下修；甲骨文維持本財年 900–950 億美元（<a href="https://cryptobriefing.com/stifel-hyperscaler-capex-1-1-trillion-2027/" target="_blank" rel="noopener">來源</a>，12/14）</td><td class="wrap">1 月底財報維持或上調 2027 指引</td><td class="wrap">任一大廠下修 2027 指引</td></tr>
+        <tr><td>需求端</td><td><b>GPU 出租價</b></td><td class="num">8</td><td><span class="bub-pill" style="background:var(--neg)">綠燈</span></td><td class="wrap">Silicon Data H100 租價指數 12/10 為每小時 3.19 美元，一年前 2.00 美元，仍在漲（<a href="https://gpusmith.com/articles/en/h100-rental-price-index-methodology-comparison" target="_blank" rel="noopener">來源</a>，12/10）</td><td class="wrap">持平或上漲</td><td class="wrap">一個月跌 20% 以上</td></tr>
+        <tr><td>需求端</td><td><b>台積電與供應鏈月營收</b></td><td class="num">10</td><td><span class="bub-pill" style="background:var(--neg)">綠燈</span></td><td class="wrap">台積電 11 月營收 5,619 億元，年增 63.5%；全年美元營收預估年增約 44%（<a href="https://ec.ltn.com.tw/article/breakingnews/5668831" target="_blank" rel="noopener">來源</a>，12/10）</td><td class="wrap">月營收年增維持雙位數、法說不降財測</td><td class="wrap">年增轉負或法說下修財測</td></tr>
+        <tr><td>融資端</td><td><b>Nscale 停工與輝達擔保</b></td><td class="num">6</td><td><span class="bub-pill" style="background:var(--pos)">紅燈</span></td><td class="wrap">12/9 起停工 Monarch 園區（Anthropic 約 450 億美元合約），正跟輝達談擔保，公司說 2027 Q1 完成融資（<a href="https://aiweekly.co/alerts/nscale-seeks-nvidia-guarantee-to-rescue-45b-anthropic-site" target="_blank" rel="noopener">來源</a>，12/10）</td><td class="wrap">拿到擔保並復工</td><td class="wrap">違約、退約或客戶改簽</td></tr>
+        <tr><td>融資端</td><td><b>CoreWeave 信用</b></td><td class="num">6</td><td><span class="bub-pill" style="background:var(--warn)">黃燈</span></td><td class="wrap">無擔保 2032 年債殖利率約 15.2%；有 Meta 合約擔保的新貸款只要 7.4%；淨負債約 427 億美元（<a href="https://stocktwits.com/news-articles/markets/equity/core-weave-s-4-3-b-loan-offering-is-getting-enough-takers-helping-reduce-its-financing-cost/cN5dcVGR9A8" target="_blank" rel="noopener">來源</a>，12/15）</td><td class="wrap">無擔保債殖利率回到 10% 以下</td><td class="wrap">高於 15% 且有擔保貸款也借不到</td></tr>
+        <tr><td>融資端</td><td><b>銀行出脫甲骨文相關貸款</b></td><td class="num">8</td><td><span class="bub-pill" style="background:var(--warn)">黃燈</span></td><td class="wrap">新墨西哥 Jupiter 園區 180 億美元貸款報價 89–91，HSBC 以 80 中段賣出；甲骨文單季自由現金流 −244 億美元（<a href="https://www.tikr.com/blog/not-good-some-banks-behind-oracles-18-billion-new-mexico-data-center-loans-are-exploring-sales" target="_blank" rel="noopener">來源</a>，12/14）</td><td class="wrap">停止折價出售</td><td class="wrap">報價跌破 85，或擴散到其他園區</td></tr>
+        <tr><td>融資端</td><td><b>輝達擔保與財報可信度</b></td><td class="num">10</td><td><span class="bub-pill" style="background:var(--warn)">黃燈</span></td><td class="wrap">擔保與相關義務上限 1,180 億美元（其中 OpenAI 俄亥俄 1,050 億）；內控有重大缺失，不排除重編財報（<a href="https://aiweekly.co/alerts/nscale-seeks-nvidia-guarantee-to-rescue-45b-anthropic-site" target="_blank" rel="noopener">來源</a>，12/09）</td><td class="wrap">完成內控改善、擔保未提列損失</td><td class="wrap">重編財報，或提列擔保損失</td></tr>
+        <tr><td>總經政策</td><td><b>聯準會利率路徑</b></td><td class="num">8</td><td><span class="bub-pill" style="background:var(--warn)">黃燈</span></td><td class="wrap">12/9 升息至 4.00–4.25%，點陣圖預示 2027 年再升兩次（<a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm" target="_blank" rel="noopener">來源</a>，12/09）</td><td class="wrap">暫停升息</td><td class="wrap">加速升息，或長債殖利率急升</td></tr>
+        <tr><td>總經政策</td><td><b>資料中心法規與電力</b></td><td class="num">7</td><td><span class="bub-pill" style="background:var(--warn)">黃燈</span></td><td class="wrap">期中選舉反映民眾反對資料中心；甲骨文 Jupiter 園區因空污、電力許可發出不可抗力通知（<a href="https://cryptobriefing.com/banks-sell-oracle-new-mexico-data-center-loans/" target="_blank" rel="noopener">來源</a>，12/08）</td><td class="wrap">沒有新的州級禁令</td><td class="wrap">聯邦法案或多州暫停興建</td></tr>
+        <tr><td>台股端</td><td><b>台股位置</b></td><td class="num">7</td><td><span class="bub-pill" style="background:var(--warn)">黃燈</span></td><td class="wrap">12/17 收 38,267 點，距 10/6 高點約 −23%；12/16 盤中最低 34,848 點（約 −30%）（<a href="https://www.ebc.com/zh/jinrong/323115.html" target="_blank" rel="noopener">來源</a>，12/17）</td><td class="wrap">站回季線</td><td class="wrap">跌破 −40%（約 29,900 點）</td></tr>
+        <tr><td>台股端</td><td><b>籌碼：外資期貨與融資</b></td><td class="num">8</td><td><span class="bub-pill" style="background:var(--warn)">黃燈</span></td><td class="wrap">外資台指期淨空單約 10.2 萬口；融資溫度 21 分偏冷，散戶已降槓桿（<a href="https://histock.tw/%E5%8F%B0%E8%82%A1%E5%A4%A7%E7%9B%A4" target="_blank" rel="noopener">來源</a>，12/17）</td><td class="wrap">外資淨空單降到 5 萬口以下</td><td class="wrap">空單續增且融資斷頭</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="sub">三條路的觸發條件</h3>
+    <div class="impacts">
+      <div class="card" style="border-top:4px solid var(--neg)"><h3>A 被接住（台股約 −30%）</h3><ul class="lines"><li>Nscale 拿到輝達擔保復工</li><li>聯準會 1 月暫停升息</li><li>雲端四巨頭維持 2027 資本支出</li><li>OpenAI 完成募資或營收恢復成長</li></ul></div>
+      <div class="card" style="border-top:4px solid var(--warn)"><h3>B 最弱一環違約（約 −40%）</h3><ul class="lines"><li>Nscale 或其他新雲業者違約</li><li>甲骨文相關貸款報價跌破 85</li><li>CoreWeave 有擔保貸款也借不到</li><li>但雲端巨頭資本支出沒有下修</li></ul></div>
+      <div class="card" style="border-top:4px solid var(--pos)"><h3>C 大客戶砍單（−50% 以上）</h3><ul class="lines"><li>任一雲端巨頭下修 2027 資本支出</li><li>OpenAI 延後或砍算力承諾</li><li>輝達提列擔保損失或重編財報</li><li>台積電法說下修財測</li></ul></div>
+    </div>
+    <p class="note" style="margin-top:10px">目前 C 的四個條件都還沒出現，B 的前兩個已在邊緣。關鍵在 1 月：台積電 12 月營收（1/8）與法說、聯準會、四巨頭財報；日期已併入下方「後續重點事件」。台股跌幅以 10/6 高點 49,822 點起算（沿用先前整理），12/17 收盤約 −23%、12/16 盤中最低約 −30%。</p>
+  </section>
+
   <section class="panel" aria-labelledby="h-next">
     <h2 id="h-next">後續重點事件</h2>
     <div class="tablebox"><table class="upcoming" style="border-collapse:collapse;width:100%">
@@ -307,8 +491,14 @@ h3.sub{font-family:var(--f-display);font-size:16px;margin:18px 0 8px}
         <tr><td>12/21</td><td>Nasdaq-100 年度調整生效（開盤前）：剔除 CoreWeave、Microchip 等 5 檔，納入 Anthropic、GM 等 5 檔（12/11 盤後公布，<a href="https://www.stocktitan.net/articles/nasdaq-100-reconstitution-december-2026-stocks-added-removed" target="_blank" rel="noopener">StockTitan</a>）</td><td>CoreWeave 生效前後的被動資金賣壓與融資成本；Nebius 未列入剔除名單</td></tr>
         <tr><td>12 月（本週，休會前）</td><td><b>12/15 眾院再以 212 比 216 否決 NDAA 程序規則</b>（一週內第二次，4 名共和黨員倒戈，<a href="https://www.vlsi.kr/en/ndaa-rule-fails-again-flash-en/" target="_blank" rel="noopener">vlsi.kr</a>）。<b>本屆國會 2027/1/3 結束，未完成立法須在新國會重來</b>；CNBC、Chip Dispatch 稱領袖將在休會前再試，選項包括修改文本或由參院先通過（<a href="https://chipdispatch.com/articles/house-vote-197-224-leaves-china-chip-curbs-stranded-in-ndaa" target="_blank" rel="noopener">Chip Dispatch</a>、<a href="https://www.cnbc.com/2026/12/10/congress-tries-to-squeeze-chip-export-controls-through-year-end-logjam.html" target="_blank" rel="noopener">CNBC</a>）。<b>12/11 參院以 82 比 14 通過臨時撥款至 2027/3/19</b>，政府避免關門；兩院下週回到國會表決 NDAA 版本（<a href="https://www.courthousenews.com/senate-passes-stopgap-funding-narrowly-staving-off-latest-government-shutdown/" target="_blank" rel="noopener">Courthouse News</a>）。<b>12/10 眾院以 197 比 224 否決 NDAA 程序規則</b>，含晶片條款的 Title CIII 暫時卡關，須在休會前重新排程（<a href="https://chipdispatch.com/articles/197224-house-vote-leaves-chip-export-controls-in-ndaa-limbo" target="_blank" rel="noopener">Chip Dispatch</a>）。<b>12/8 眾院公布 NDAA 文本</b>（路透：含 Blackwell 對中禁售 18 個月、遠端存取許可、晶片追蹤；眾院最快本週表決，<a href="https://wtbx.com/2026/12/08/us-house-set-to-consider-defense-bill-with-new-china-chip-restrictions/" target="_blank" rel="noopener">路透</a>）。先前進度：NDAA 兩院協商：AI Overwatch Act、MATCH Act、Chip Security Act 是否保留；《紐時》11/28 稱 MATCH 法案最快 12 月表決；參院軍委會主席 Wicker 12/1 稱妥協文本「非常接近」；參院銀行委員會主席 Scott 12/3 同意併入三項晶片法案（兩院領袖已同意納入，尚待兩院表決與總統簽署）；NDAA.ai 截至 12/5 整理：最終文本仍未公布，國會可能把 NDAA 併入年底撥款大案、通過臨時撥款或分開處理，議長強森傾向分開；政府經費 12/11 到期，兩院預定 12/18 休會（<a href="https://ndaa.ai/" target="_blank" rel="noopener">NDAA.ai</a>）；參院多數黨領袖 Thune 12/3 啟動程序，把 NDAA 掛在撥款包裹上，文本須本週末公布、下週表決；The World Signal 12/6 稱文本仍未公布，眾院版沒有晶片管制條款（<a href="https://www.yahoo.com/news/politics/articles/thune-takes-step-senate-stopgap-161008615.html" target="_blank" rel="noopener">Yahoo／12/3</a>、<a href="https://theworldsignal.com/article/four-sticking-points-threaten-to-sink-defense-bill-amid-shutdown-race" target="_blank" rel="noopener">The World Signal／12/6</a>）</td><td>若納入，對中與東南亞出貨的長期限制加大；參議員柯頓稱國會「無論如何」都會通過新的晶片出口限制</td></tr>
         <tr><td>2027/1/5</td><td>USTR 301「產能過剩」提案的書面意見截止，1/25 起在 ITC 舉行公聽會</td><td>台灣提案為最高 15%、不疊加，替代稅率最高 25%；半導體與 232 品項豁免；尚無生效日</td></tr>
+        <tr><td>2027/1/8（台北）</td><td>台積電 12 月營收</td><td>達約 5,143 億元即達第四季財測低標；明顯低於此數是 AI 需求的第一個警訊（泡沫燈號：台積電與供應鏈月營收）</td></tr>
+        <tr><td>2027/1 中旬（預估，台北）</td><td>台積電第四季法說會</td><td>2027 資本支出與 AI 營收指引、有無客戶遞延；下修財測即符合「大客戶砍單」情境條件</td></tr>
         <tr><td>2027/1/10</td><td>美中貿易休戰到期</td><td>關稅與晶片管制可能一起重談；中國對 301 提案（最高 20%）的反應待觀察</td></tr>
+        <tr><td>2027/1 下旬（預估）</td><td>聯準會 2027 年首次利率會議（點陣圖預示 2027 年再升兩次）</td><td>暫停升息→泡沫燈號「聯準會」轉綠；續升則 GPU 回本與新雲融資更難</td></tr>
         <tr><td>2027/1/27</td><td>中國暫停對美鎵、鍺、銻出口禁令的新期限（原 11/27，11/24 延長）</td><td>若美中談判破局，可能恢復禁令</td></tr>
+        <tr><td>2027/1 底～2 初（預估）</td><td>微軟、Alphabet、亞馬遜、Meta 財報與 2027 資本支出指引</td><td>維持或上調＝第 3 步「大客戶砍資本支出」沒來；任一家下修＝進入第 3 步，台股供應鏈會提前反應</td></tr>
+        <tr><td>2027 Q1（Nscale 說法）</td><td>Nscale 完成 Monarch 園區融資、取得輝達擔保與否（12/9 起停工）</td><td>復工＝輝達接得住；違約或退約＝新雲業者融資全面收緊（泡沫燈號：Nscale）</td></tr>
+        <tr><td>2027/2 下旬（預估）</td><td>輝達第四季財報</td><td>1,180 億美元擔保有無提列損失、應收帳款天數、內控重大缺失改善進度；重編財報即轉紅燈</td></tr>
         <tr><td>2027/2 中下旬</td><td>BIS 11/19 新規的 90 天許可期限：境外資料中心租算力給中國企業須取得許可，且適用既有業務</td><td>未取得許可者須終止中國客戶，否則面臨罰款、刑責或列入黑名單；東南亞出貨何時恢復也取決於許可流程</td></tr>
         <tr><td>2027/2 下旬前</td><td>標普 CreditWatch 負向觀察的 90 天期限（11/25 起算）</td><td>標普預期可能調降一級（現為 AA），視治理改善與調查結果而定</td></tr>
       </tbody>

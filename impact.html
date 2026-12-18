@@ -166,6 +166,119 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.45)}
 .card ul.lines li b{color:var(--fg);font-weight:600}
 .impacts .card.wide{grid-column:1 / -1}
 </style>
+<style id="holo-theme">
+/* ===== Hologram 主題（覆蓋原配色與外觀，內容結構不變；漲紅跌綠語意保留） ===== */
+:root:root:root{
+  --bg:#030a12; --surface:rgba(6,28,44,.58); --fg:#dff7ff; --muted:#86b9cc; --line:rgba(0,229,255,.26);
+  --pos:#ff4f6e; --pos-soft:rgba(255,79,110,.15); --neg:#2dffab; --neg-soft:rgba(45,255,171,.12);
+  --neu:#93bfd0; --neu-soft:rgba(147,191,208,.12); --ink:#00e5ff;
+  --warn:#ffcb52; --warn-soft:rgba(255,203,82,.09);
+  --s-dow:#ffcb52; --s-spx:#c39bff; --s-ndq:#00e5ff; --s-tw:#2dffab;
+  --holo:#00e5ff; --holo2:#8a7dff; --glow:0 0 6px rgba(0,229,255,.55),0 0 18px rgba(0,229,255,.25);
+  color-scheme:dark;
+}
+html{background:#030a12}
+body{
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -8%,rgba(0,229,255,.20),transparent 65%),
+    radial-gradient(ellipse 60% 40% at 100% 100%,rgba(138,125,255,.14),transparent 60%),
+    radial-gradient(ellipse 50% 40% at 0% 70%,rgba(45,255,171,.06),transparent 60%),
+    #030a12 !important;
+  color:var(--fg);
+}
+/* 透視網格地板＋掃描線 */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,229,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.07) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);opacity:.55}
+.wrap{position:relative;z-index:1}
+.wrap::before{content:"";position:fixed;left:0;right:0;top:-160px;height:160px;pointer-events:none;z-index:41;
+  background:linear-gradient(180deg,transparent,rgba(0,229,255,.06) 60%,rgba(0,229,255,.14) 96%,transparent)}
+
+/* 標題：發光＋閃爍 */
+h1{color:#ecfdff;text-shadow:0 0 6px rgba(0,229,255,.9),0 0 22px rgba(0,229,255,.45),0 0 44px rgba(138,125,255,.3);letter-spacing:.04em;position:relative}
+h2{color:var(--holo);text-shadow:var(--glow);letter-spacing:.05em}
+h2::before{content:"▍";color:var(--holo2);margin-right:4px}
+h3.sub{color:#bdf4ff}
+.meta{color:var(--holo);letter-spacing:.12em;text-transform:uppercase}
+.meta::before{content:"● LIVE  ";color:var(--neg);text-shadow:0 0 8px var(--neg)}
+.lead{color:#a9d6e5}
+a{color:var(--holo)}
+
+/* 面板：玻璃感＋發光邊框＋四角括號＋光帶掃過 */
+.panel,.risk{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.panel,.risk{position:relative;border-radius:4px !important;
+  background-color:var(--surface) !important;
+  background-image:linear-gradient(105deg,transparent 42%,rgba(0,229,255,.08) 50%,transparent 58%);
+  background-size:260% 100%;background-repeat:no-repeat;
+  border:1px solid var(--line) !important;
+  box-shadow:inset 0 0 0 1px rgba(0,229,255,.06),inset 0 0 40px rgba(0,229,255,.05),0 0 24px rgba(0,229,255,.07)}
+.risk{border-color:rgba(255,203,82,.45) !important;box-shadow:inset 0 0 40px rgba(255,203,82,.06),0 0 24px rgba(255,203,82,.08)}
+.panel::before,.panel::after,.risk::before,.risk::after{content:"";position:absolute;width:18px;height:18px;pointer-events:none;border:2px solid var(--holo);filter:drop-shadow(0 0 4px var(--holo))}
+.panel::before,.risk::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.panel::after,.risk::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.risk::before,.risk::after{border-color:var(--warn);filter:drop-shadow(0 0 4px var(--warn))}
+.risk-tag{color:#1a1200 !important;box-shadow:0 0 12px rgba(255,203,82,.6)}
+
+/* 卡片與方塊 */
+.card,.tile{border-radius:4px !important;border-color:var(--line) !important;background:var(--surface) !important;transition:transform .2s,box-shadow .2s,border-color .2s}
+.card.pos{border-left:3px solid var(--pos) !important;box-shadow:-4px 0 14px -6px var(--pos)}
+.card.neg{border-right:3px solid var(--neg) !important;box-shadow:4px 0 14px -6px var(--neg)}
+.card.neu{border-top:2px solid var(--neu) !important}
+.card:hover,.tile:hover{transform:translateY(-2px);border-color:rgba(0,229,255,.55) !important;box-shadow:0 0 18px rgba(0,229,255,.22)}
+.card h3{color:#eafcff}
+.pill{box-shadow:0 0 8px currentColor;border:1px solid currentColor}
+.dot{box-shadow:0 0 8px currentColor}
+
+/* 時間軸中軸：能量流動 */
+.axis::before{background:linear-gradient(180deg,transparent,var(--holo),transparent) !important;background-size:100% 220px !important;width:2px !important;box-shadow:0 0 8px var(--holo)}
+.date{background:#04141f !important;border-color:var(--holo) !important;color:var(--holo);box-shadow:0 0 10px rgba(0,229,255,.35)}
+
+/* 按鈕與導覽 */
+.topnav a{background:rgba(0,229,255,.05) !important;color:var(--holo) !important;border:1px solid rgba(0,229,255,.6) !important;border-radius:3px !important;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);text-shadow:0 0 6px rgba(0,229,255,.6);letter-spacing:.04em}
+.topnav a:hover,.topnav a.go{background:rgba(0,229,255,.18) !important;color:#eaffff !important;box-shadow:inset 0 0 18px rgba(0,229,255,.35)}
+.controls button,.wfilter button{background:rgba(0,229,255,.04) !important;color:var(--fg) !important;border-color:var(--line) !important;border-radius:3px !important}
+.controls button[aria-pressed="true"],.wfilter button[aria-pressed="true"]{background:rgba(0,229,255,.2) !important;color:#eaffff !important;border-color:var(--holo) !important;box-shadow:0 0 12px rgba(0,229,255,.4)}
+.totop{background:rgba(0,229,255,.15) !important;color:var(--holo) !important;border:1px solid var(--holo) !important;box-shadow:0 0 16px rgba(0,229,255,.4) !important}
+
+/* 表格 */
+.upcoming th,.idx th,.watch th,.gtable th{color:var(--holo) !important;letter-spacing:.06em;border-bottom:1px solid rgba(0,229,255,.5) !important}
+.upcoming tr:hover td,.idx tr:hover td,.watch tr:hover td,.gtable tr:hover td{background:rgba(0,229,255,.06)}
+.tally div{border-left-color:var(--holo) !important}
+.tally b{color:#eafcff;text-shadow:0 0 10px rgba(0,229,255,.5)}
+.sbar{background:rgba(0,229,255,.1) !important}.sbar i{box-shadow:0 0 10px var(--holo)}
+
+/* 風險層級標籤、對話框 */
+html .rlvl.l1{background:rgba(255,79,110,.16) !important;color:#ff9fb1 !important;box-shadow:0 0 8px rgba(255,79,110,.4)}
+html .rlvl.l2{background:rgba(255,160,60,.15) !important;color:#ffc58a !important;box-shadow:0 0 8px rgba(255,160,60,.35)}
+html .rlvl.l3{background:rgba(255,220,80,.13) !important;color:#ffe48a !important}
+.tile .rk,.rkline{color:var(--warn) !important}
+dialog,.dlg{background:#061826 !important;color:var(--fg);border:1px solid var(--holo) !important;box-shadow:0 0 30px rgba(0,229,255,.3)}
+
+/* 動態效果（系統設定「減少動態」時全部關閉） */
+@media (prefers-reduced-motion:no-preference){
+  .wrap::before{animation:holo-sweep 9s linear infinite}
+  h1{animation:holo-flicker 7s infinite}
+  .axis::before{animation:holo-flow 3.5s linear infinite}
+  .meta::before{animation:holo-blink 1.4s steps(2) infinite}
+  .panel::before,.panel::after,.risk::before,.risk::after{animation:holo-pulse 3s ease-in-out infinite}
+  .wrap>*{animation:holo-in .7s cubic-bezier(.2,.7,.2,1) both}
+  .wrap>*:nth-child(2){animation-delay:.08s}.wrap>*:nth-child(3){animation-delay:.16s}.wrap>*:nth-child(4){animation-delay:.24s}
+  .wrap>*:nth-child(5){animation-delay:.32s}.wrap>*:nth-child(6){animation-delay:.4s}.wrap>*:nth-child(n+7){animation-delay:.48s}
+  .panel,.risk{animation:holo-in .7s cubic-bezier(.2,.7,.2,1) both,holo-shine 11s ease-in-out 1s infinite}
+}
+@keyframes holo-sweep{0%{transform:translateY(0)}100%{transform:translateY(calc(100vh + 320px))}}
+@keyframes holo-shine{0%,60%{background-position:130% 0}100%{background-position:-130% 0}}
+@keyframes holo-flow{0%{background-position:0 -220px}100%{background-position:0 220px}}
+@keyframes holo-blink{50%{opacity:.2}}
+@keyframes holo-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes holo-in{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes holo-flicker{0%,18%,22%,62%,64%,100%{opacity:1}20%{opacity:.55}63%{opacity:.7}}
+@media print{body::before,body::after,.wrap::before{display:none}}
+</style>
 </head><body>
 <div class="wrap">
   <header>

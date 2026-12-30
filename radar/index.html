@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>隨行雷達</title>
+<meta name="claude:search" content="A travel companion page in Traditional Chinese that suggests nearby food, cafes, sights, small shops and souvenirs within a 15 minute reach, based on time of day and moving speed. It shows a heading-up radar on a brown road-sign field above a list with navigation links, and includes a simulated drive demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="隨行雷達">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6b3413">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b120c);--ink:light-dark(#2a1609,#f6ebe1);--dim:light-dark(#6d5443,#c9b3a2);--line:light-dark(#e6d9cd,#43301f);--sign:light-dark(#7a3b14,#4d250d);--go:#ffd21f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;padding:0 14px;cursor:pointer}
+select{font-size:16px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+[hidden]{display:none!important}
+.in{max-width:760px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sign);color:#fff;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:16px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px}
+h1{font-size:32px;line-height:1.1;margin:0}
+#clock{font-size:15px;text-align:right}#clock b{display:block;font-size:20px}
+#radar{display:block;width:100%;max-width:460px;margin:4px auto;height:auto}
+#stat{text-align:center;margin:0 0 12px;font-size:17px}
+.run{display:flex;gap:10px}.run button{flex:1;border-color:#ffffff80;min-height:52px}
+#go{background:var(--go);color:#2a1609;font-weight:700;border:0;flex:2}
+#demoT{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;flex-wrap:wrap}#demoT button{border-color:#ffffff80;min-height:44px}
+#demoT p{margin:0;flex-basis:100%}
+</style>
+<header><div class="in">
+<div class="top"><h1>隨行雷達</h1><div id="clock"></div></div>
+<svg id="radar" viewBox="0 0 360 292" role="img" aria-label="周邊店家方位圖"></svg>
+<p id="stat" aria-live="polite">按「開始偵測」並允許定位</p>
+<div class="run"><button id="go">開始偵測</button><button id="demo">模擬行駛</button></div>
+<div id="demoT" hidden><button data-h="11.5">午餐</button><button data-h="14.5">下午茶</button><button data-h="17.5">晚餐</button><p>示範：鳳林往玉里，時間加速 12 倍。店家位置為約略值，不代表目前有營業。</p></div>
+</div></header>
+<style>
+#push{position:sticky;top:0;z-index:5;background:var(--go);color:#2a1609;padding:12px 0;padding-top:max(12px,env(safe-area-inset-top))}
+#push .in{display:flex;gap:12px;align-items:center}#push div div{flex:1}
+#push b{display:block;font-size:20px;line-height:1.25}
+#push a,#push button{color:#fff;background:#2a1609;border:0;border-radius:10px;min-height:48px;padding:0 16px;display:flex;align-items:center;text-decoration:none;flex:none}
+#push button{background:none;color:#2a1609;padding:0 6px}
+</style>
+<section id="push" hidden aria-live="assertive"></section>
+<style>
+#chips{display:flex;gap:8px;overflow-x:auto;padding-block:14px 10px}#chips button{flex:none;border-radius:22px}
+#chips [aria-pressed=true]{background:var(--sign);color:#fff;border-color:var(--sign)}
+#msg{color:var(--dim);margin:4px 0 8px;font-size:15px}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:34px 1fr auto;gap:2px 10px;padding:14px 0;border-top:1px solid var(--line)}
+.n{width:30px;height:30px;border-radius:50%;background:var(--sign);color:#fff;display:grid;place-items:center;font-weight:700;grid-row:span 3}
+#list h2{font-size:18px;line-height:1.3;margin:2px 0 0}.eta{font-size:22px;font-weight:700;white-space:nowrap}.eta small{font-size:14px;font-weight:400}
+#list p{margin:0;grid-column:2/4;color:var(--dim);font-size:15px}
+.act{grid-column:2/4;display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.act a,.act button{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;font-size:15px}
+.act a:first-child{background:var(--sign);color:#fff;border-color:var(--sign)}
+</style>
+<main class="in"><div id="chips"></div><p id="msg"></p><ol id="list"></ol>
+<style>
+#set{border-top:1px solid var(--line);padding:18px 0 40px}#set h2{font-size:20px;margin:0 0 8px}
+#set label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px}
+#set input{width:26px;height:26px;accent-color:#7a3b14}#set p{color:var(--dim);font-size:14px}
+</style>
+<section id="set"><h2>推播設定</h2>
+<label>路程範圍<select id="mins"><option value="10">10 分鐘</option><option value="15" selected>15 分鐘</option><option value="20">20 分鐘</option></select></label>
+<label>移動方式<select id="mode"><option value="auto" selected>依速度自動判斷</option><option value="walk">走路</option><option value="bike">單車</option><option value="drive">開車</option></select></label>
+<label>推播間隔<select id="gap"><option value="5">至少 5 分鐘</option><option value="10" selected>至少 10 分鐘</option><option value="20">至少 20 分鐘</option></select></label>
+<label>語音播報<input type="checkbox" id="voice" checked></label>
+<label>iPhone 通知橫幅<input type="checkbox" id="noti"></label>
+<button id="reset">恢復略過的店家</button>
+<p>使用時請讓畫面保持開啟；iPhone 鎖定或切到其他 App 時，網頁會暫停偵測，回來後自動更新。開車時請由乘客操作。</p>
+<p>查詢時會把約 100 公尺精度的位置傳給 Overpass 公用伺服器，其他紀錄只留在這支手機。店家資料 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap 貢獻者</a>，可能有遺漏或已歇業，連假請先看評價頁確認營業時間。</p>
+</section></main>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const CAT={food:'吃飯',cafe:'下午茶',sight:'景點',shop:'特色小店',gift:'伴手禮'};
+// 時段：[開始, 結束, 名稱, 依優先順序推播的類別, 是否推播]
+const SLOTS=[[6,10,'早餐時間',['food','cafe'],1],[10,11,'上午散步',['sight','shop','gift'],1],[11,14,'午餐時間',['food'],1],
+[14,17,'下午茶時間',['cafe','sight','shop','gift'],1],[17,20.5,'晚餐時間',['food'],1],[20.5,22,'宵夜時間',['food','gift'],1]];
+const QUIET=[0,24,'夜間勿擾',['food'],0];
+const hourOf=d=>d.getHours()+d.getMinutes()/60;
+const slotOf=d=>SLOTS.find(s=>hourOf(d)>=s[0]&&hourOf(d)<s[1])||QUIET;
+const store={get(k,f){try{return JSON.parse(localStorage.getItem('radar.'+k))??f}catch{return f}},set(k,v){try{localStorage.setItem('radar.'+k,JSON.stringify(v))}catch{}}};
+
+// 幾何
+const rad=x=>x*Math.PI/180;
+function dist(a,b){const x=rad(b.lon-a.lon)*Math.cos(rad((a.lat+b.lat)/2)),y=rad(b.lat-a.lat);return Math.hypot(x,y)*6371000}
+function bearing(a,b){return (Math.atan2((b.lon-a.lon)*Math.cos(rad((a.lat+b.lat)/2)),b.lat-a.lat)*180/Math.PI+360)%360}
+const turn=(b,h)=>((b-h+540)%360)-180;
+
+// 速度：取近 3 分鐘偏高值，等紅燈不會誤判成走路
+let samples=[];
+function effSpeed(t){samples=samples.filter(s=>t-s.t<180000);if(!samples.length)return 0;const v=samples.map(s=>s.v).sort((a,b)=>a-b);return v[Math.floor((v.length-1)*.8)]}
+function modeOf(k){const m=$('mode').value;return m!=='auto'?m:k>=25?'drive':k>=8?'bike':'walk'}
+const MODE={walk:'走路',bike:'單車',drive:'開車'};
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const travelKmh=(m,k)=>m==='drive'?clamp(k,30,60):m==='bike'?clamp(k,12,20):4.5;
+const DETOUR=1.35; // 直線距離換算道路距離的估計倍率
+
+// 常見 opening_hours 格式；看不懂就回傳 null（未知），不猜
+function isOpen(s,d){
+  if(!s)return null;s=s.trim();if(s==='24/7')return true;
+  const D=['Su','Mo','Tu','We','Th','Fr','Sa'],day=d.getDay(),now=d.getHours()*60+d.getMinutes();let res=false;
+  const rules=s.split(/\s*;\s*/).filter(Boolean);
+  for(const r of rules){
+    if(/^PH\b/.test(r))continue;
+    const m=r.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)*)\s*(off|closed|(?:\d{1,2}:\d\d\s*-\s*\d{1,2}:\d\d\s*,?\s*)+)$/);
+    if(!m)return null;
+    const has=w=>{if(!m[1].trim())return true;return m[1].trim().split(/\s*,\s*/).some(p=>{const [a,b]=p.split('-').map(x=>D.indexOf(x.trim()));if(a<0)return false;return b===undefined?a===w:a<=b?w>=a&&w<=b:w>=a||w<=b})};
+    const off=/off|closed/.test(m[2]),ts=off?[]:m[2].split(/\s*,\s*/).filter(Boolean).map(t=>t.split('-').map(x=>{const[h,n]=x.trim().split(':');return h*60+ +n}));
+    if(has(day))res=ts.some(([a,b])=>b<=a?now>=a:now>=a&&now<b);
+    if(has((day+6)%7)&&ts.some(([a,b])=>b<=a&&now<b||b>1440&&now<b-1440))res=true;
+  }
+  return res;
+}
+
+// OSM 標籤分類
+const KIND={restaurant:'餐廳',fast_food:'小吃',food_court:'美食街',marketplace:'市集',cafe:'咖啡店',ice_cream:'冰品',bakery:'麵包烘焙',pastry:'糕餅',confectionery:'甜點糖果',tea:'茶行',coffee:'咖啡豆',beverages:'飲料',attraction:'景點',viewpoint:'觀景點',museum:'博物館',gallery:'藝廊',theme_park:'園區',zoo:'動物園',artwork:'公共藝術',gift:'禮品',craft:'手作',art:'藝品',books:'書店',antiques:'古物',farm:'農產',pottery:'陶藝'};
+function classify(t){const a=t.amenity,s=t.shop,v=t.tourism;
+  if(/^(restaurant|fast_food|food_court|marketplace)$/.test(a))return['food',a];
+  if(/^(cafe|ice_cream)$/.test(a))return['cafe',a];
+  if(/^(bakery|coffee|beverages)$/.test(s))return['cafe',s];
+  if(/^(gift|pastry|confectionery|tea|farm)$/.test(s))return['gift',s];
+  if(/^(craft|art|books|antiques|pottery)$/.test(s))return['shop',s];
+  if(/^(attraction|viewpoint|museum|gallery|theme_park|zoo)$/.test(v))return['sight',v];
+  return null}
+function query(p,r){const a=`(around:${Math.round(r)},${p.lat.toFixed(3)},${p.lon.toFixed(3)})["name"]`;
+  return `[out:json][timeout:20];(nwr${a}["amenity"~"^(restaurant|fast_food|food_court|marketplace|cafe|ice_cream)$"];nwr${a}["shop"~"^(bakery|coffee|beverages|gift|pastry|confectionery|tea|farm|craft|art|books|antiques|pottery)$"];nwr${a}["tourism"~"^(attraction|viewpoint|museum|gallery|theme_park|zoo)$"];);out tags center 500;`}
+const HOSTS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+async function ask(q){let err;
+  for(const h of HOSTS){const c=new AbortController,t=setTimeout(()=>c.abort(),25000);
+    try{const r=await fetch(h,{method:'POST',body:new URLSearchParams({data:q}),signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);
+      const j=JSON.parse(await r.text());if(j.remark&&/error/i.test(j.remark))throw Error(j.remark);return j.elements}catch(e){err=e}finally{clearTimeout(t)}}
+  throw err}
+function parse(els){return els.flatMap(e=>{const t=e.tags||{},k=classify(t),lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;
+  return k&&lat!=null&&t.name?[{id:e.type[0]+e.id,name:t['name:zh-Hant']||t['name:zh']||t.name,cat:k[0],kind:k[1],lat,lon,h:t.opening_hours||'',chain:!!t.brand}]:[]})}
+
+const DEMO=[['韭菜臭豆腐',23.7436,121.4526,'food','fast_food'],['校長夢工廠',23.746,121.452,'sight','museum'],['美好花生',23.748,121.4518,'gift','gift'],['林田山林業文化園區',23.7187,121.4068,'sight','attraction'],['花蓮觀光糖廠冰品部',23.657,121.4205,'cafe','ice_cream'],['花蓮觀光糖廠賣店',23.6573,121.421,'gift','gift'],['馬太鞍濕地',23.658,121.4105,'sight','attraction'],['富源國家森林遊樂區',23.583,121.359,'sight','attraction'],['涂媽媽肉粽',23.4968,121.3765,'food','fast_food'],['瑞穗牧場',23.4823,121.3529,'cafe','cafe'],['北回歸線標誌公園',23.4632,121.3556,'sight','attraction'],['舞鶴觀光茶園',23.455,121.364,'gift','tea'],['玉里橋頭臭豆腐',23.3365,121.316,'food','fast_food'],['玉里麵老街區',23.3335,121.3135,'food','restaurant']]
+ .map((d,i)=>({id:'demo'+i,name:d[0],lat:d[1],lon:d[2],cat:d[3],kind:d[4],h:''}));
+const ROUTE=[[23.765,121.462],[23.746,121.453],[23.70,121.428],[23.66,121.424],[23.583,121.383],[23.497,121.376],[23.463,121.357],[23.40,121.345],[23.334,121.315]].map(p=>({lat:p[0],lon:p[1]}));
+
+let run=null,me=null,head=null,places=new Map,cover=null,busy=0,nextTry=0,pick='auto',lastPush=0,lastCat='',current=null,vt=0,watch=null,timer=null,lock=null,fails=0,note='';
+let skipped=new Set(store.get('skip',[])),pushed=store.get('pushed',{});
+const now=()=>run==='demo'?new Date(vt):new Date;
+const today=()=>new Date().toDateString();if(pushed.day!==today())pushed={day:today()};
+let demoPushed={};
+const seen=()=>run==='demo'?demoPushed:pushed;
+
+function reach(){const k=effSpeed(now().getTime()),m=modeOf(k),v=travelKmh(m,k);return{k,m,v,r:v*1000/60*$('mins').value/DETOUR}}
+async function load(){
+  if(run!=='live'||!me||busy||Date.now()<nextTry)return;const {m,r}=reach();
+  if(cover&&dist(me,cover)<cover.r*.3&&r<cover.want*1.25)return;
+  busy=1;const at={lat:me.lat,lon:me.lon};note='正在找周邊店家…';draw();
+  try{for(const q of m==='drive'&&r>4000?[4000,r]:[r]){const e=await ask(query(at,q));if(run!=='live')return;for(const p of parse(e))places.set(p.id,p);
+      cover={...at,r:q,want:r};if(e.length>=150)break}
+    for(const[k,p]of places)if(dist(p,at)>40000)places.delete(k);
+    store.set('cache',[...places.values()].slice(-900));fails=0;note='';nextTry=Date.now()+60000}
+  catch{fails++;nextTry=Date.now()+Math.min(300,30*2**(fails-1))*1000;note=places.size?'店家伺服器忙線，先用手機裡存的資料，稍後自動重試。':'店家伺服器忙線或沒有網路，稍後自動重試。'}
+  finally{busy=0;tick()}}
+
+function ranked(){if(!me)return[];const{m,v,r}=reach(),d=now(),slot=slotOf(d),cats=pick==='auto'?slot[3]:[pick];
+  return[...places.values()].filter(p=>cats.includes(p.cat)&&!skipped.has(p.id)).map(p=>{const s=dist(me,p),b=bearing(me,p),a=head==null?null:turn(b,head);
+    const eta=Math.max(1,Math.round(s*DETOUR/(v*1000/60))),open=isOpen(p.h,d);
+    let score=60-eta*2-cats.indexOf(p.cat)*3;if(open)score+=10;if(open===false)score-=60;if(p.chain)score-=12;
+    if(m==='drive'&&a!=null)score+=Math.abs(a)<60?20:Math.abs(a)>110?-25:0;
+    return{...p,s,b,a,eta,open,score}}).filter(p=>p.s<=r).sort((x,y)=>y.score-x.score)}
+const side=a=>a==null?'':Math.abs(a)<35?'前方':Math.abs(a)>145?'後方':a>0?'右側':'左側';
+const km=s=>s<950?Math.round(s/50)*50+' 公尺':(s/1000).toFixed(1)+' 公里';
+const nav=p=>`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=${{walk:'walking',bike:'bicycling',drive:'driving'}[reach().m]}`;
+const look=p=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' '+p.lat.toFixed(4)+','+p.lon.toFixed(4))}`;
+function say(t){if(!$('voice').checked||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';speechSynthesis.cancel();speechSynthesis.speak(u)}
+
+function maybePush(l){const d=now(),slot=slotOf(d),{m}=reach();if(!run||!slot[4]||d-lastPush<$('gap').value*60000)return;
+  const c=l.filter(p=>!seen()[p.id]&&p.open!==false&&!(m==='drive'&&p.a!=null&&Math.abs(p.a)>100)).map(p=>({...p,score:p.score-(p.cat===lastCat&&pick==='auto'&&slot[3].length>1?25:0)})).sort((a,b)=>b.score-a.score)[0];
+  if(!c)return;lastPush=+d;lastCat=c.cat;seen()[c.id]=1;if(run==='live')store.set('pushed',pushed);current=c.id;
+  const t=`${side(c.a)}約 ${c.eta} 分鐘，${KIND[c.kind]||CAT[c.cat]}`;
+  $('push').innerHTML=`<div class="in"><div><b>${esc(c.name)}</b>${esc(t)}</div><a href="${nav(c)}" target="_blank" rel="noopener">導航</a><button id="x" aria-label="關閉">關閉</button></div>`;$('push').hidden=false;
+  $('x').onclick=()=>$('push').hidden=true;say(t+'，'+c.name);
+  if(run==='live'&&$('noti').checked&&window.Notification?.permission==='granted')navigator.serviceWorker?.ready.then(r=>r.showNotification(c.name,{body:t,tag:'radar',icon:'icon-192.png'})).catch(()=>{})}
+
+function drawRadar(l){const cx=180,cy=150,R=122,{r}=reach(),h=head??0,top=l.slice(0,5).map(p=>p.id);
+  const all=me?[...places.values()].map(p=>({p,s:dist(me,p),b:bearing(me,p)})).filter(o=>o.s<=r):[];
+  const xy=(s,b)=>[cx+R*s/r*Math.sin(rad(b-h)),cy-R*s/r*Math.cos(rad(b-h))],n=+$('mins').value;
+  let o=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#ffffff17"/>`;
+  for(const f of[1,2,3])o+=`<circle cx="${cx}" cy="${cy}" r="${R*f/3}" fill="none" stroke="#ffffff70" stroke-dasharray="${f<3?'3 5':''}"/><text x="${cx+4}" y="${cy+R*f/3-5}" fill="#fff" font-size="13">${Math.round(n*f/3)} 分</text>`;
+  if(head!=null)o+=`<path d="M${cx} ${cy}L${cx-61} ${cy-105.7}A${R} ${R} 0 0 1 ${cx+61} ${cy-105.7}Z" fill="#ffd21f26"/>`;
+  const[nx,ny]=[cx+(R+13)*Math.sin(rad(-h)),cy-(R+13)*Math.cos(rad(-h))];o+=`<text x="${nx}" y="${ny+5}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">北</text>`;
+  for(const{p,s,b}of all.slice(0,300))if(!top.includes(p.id)){const[x,y]=xy(s,b);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#ffffffa0"/>`}
+  l.slice(0,5).map((p,i)=>[p,i]).reverse().forEach(([p,i])=>{const[x,y]=xy(p.s,p.b);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="#ffd21f" stroke="#2a1609"/><text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="#2a1609">${i+1}</text>`});
+  o+=`<path d="M${cx} ${cy-13}l9 22-9-5-9 5z" fill="#fff" stroke="#2a1609"/>`;$('radar').innerHTML=o}
+
+function draw(l=ranked()){const d=now(),slot=slotOf(d),{k,m,r}=reach();
+  $('clock').innerHTML=`${slot[2]}<b>${String(d.getHours()).padStart(2,0)}:${String(d.getMinutes()).padStart(2,0)}</b>`;
+  if(me)$('stat').textContent=`${MODE[m]}　時速 ${Math.round(k)} 公里　範圍約 ${km(r)}`;
+  drawRadar(l);
+  $('chips').innerHTML=Object.entries({auto:'依時段',...CAT}).map(([c,n])=>`<button data-c="${c}" aria-pressed="${c===pick}">${n}</button>`).join('');
+  $('msg').textContent=note||(!run?'偵測後，推薦會依時段和你的移動方向更新。':!me?'正在取得定位…':l.length?`${pick==='auto'?slot[3].map(c=>CAT[c]).join('、'):CAT[pick]}，共 ${l.length} 個，前方和正在營業的優先。`:'這個範圍內目前沒有資料，繼續移動會自動再找。');
+  $('list').innerHTML=l.slice(0,15).map((p,i)=>`<li><span class="n">${i+1}</span><h2>${esc(p.name)}</h2><span class="eta">${p.eta} <small>分鐘</small></span><p>${[CAT[p.cat]===KIND[p.kind]?'':CAT[p.cat],KIND[p.kind],side(p.a),km(p.s*DETOUR),p.open===null?'營業時間未提供':p.open?'營業中':'目前休息'].filter(Boolean).join('　')}</p><div class="act"><a href="${nav(p)}" target="_blank" rel="noopener">導航</a><a href="${look(p)}" target="_blank" rel="noopener">看評價</a><button data-skip="${esc(p.id)}">略過</button></div></li>`).join('')}
+function tick(){const l=ranked();maybePush(l);draw(l)}
+
+function place(p,t,v){ // v 為 m/s；iPhone 有時給 null，改用位移推算
+  if(me&&t-me.t>120000)samples=[];
+  if(v==null||!(v>=0))v=undefined;
+  if(v===undefined&&me&&t-me.t>=3000){const s=dist(me,p);v=s>Math.max(p.acc||0,15)?s/((t-me.t)/1000):0}
+  if(v>=0&&v<70)samples.push({t,v:v*3.6});
+  if(!place.o)place.o=p;else if(dist(place.o,p)>Math.max(25,p.acc||0)){head=bearing(place.o,p);place.o=p}
+  me={...p,t}}
+function stop(){run=null;navigator.geolocation?.clearWatch(watch);clearInterval(timer);lock?.release?.().catch(()=>{});lock=null;$('go').textContent='開始偵測';$('demo').textContent='模擬行駛';$('demoT').hidden=true;$('push').hidden=true;window.speechSynthesis?.cancel()}
+function clear(){me=null;head=null;samples=[];place.o=null;cover=null;lastPush=0;lastCat='';note=''}
+async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch{}}
+const framed=(()=>{try{return self.top!==self}catch{return true}})();
+function live(){stop();clear();
+  if(framed||!isSecureContext||!navigator.geolocation){note='這個預覽頁拿不到定位。請用安裝到主畫面的版本，或先按「模擬行駛」看效果。';places=new Map;draw([]);return}
+  run='live';places=new Map(store.get('cache',[]).map(p=>[p.id,p]));$('go').textContent='停止偵測';say('隨行雷達開始偵測');awake();follow();timer=setInterval(()=>{tick();load()},15000);tick()}
+function follow(){navigator.geolocation.clearWatch(watch);watch=navigator.geolocation.watchPosition(g=>{if(g.coords.accuracy>1500)return;
+    const c=g.coords,t=Date.now();if(/定位/.test(note))note='';if(me&&t-me.t<2500)return;place({lat:c.latitude,lon:c.longitude,acc:c.accuracy},t,c.speed);tick();load()},
+    e=>{note=e.code===1?'定位沒有開啟。請到 iPhone「設定 > 隱私權與安全性 > 定位服務 > Safari 網站」改為「使用 App 期間」，再按一次開始。':'定位訊號不穩，正在重試…';if(e.code===1)stop();draw()},{enableHighAccuracy:true,maximumAge:5000,timeout:30000})}
+function demo(h=11.5){stop();clear();demoPushed={};run='demo';places=new Map(DEMO.map(p=>[p.id,p]));$('demoT').hidden=false;$('demo').textContent='停止模擬';
+  const s=new Date;s.setHours(Math.floor(h),h%1*60,0,0);vt=+s;let i=0,f=0;
+  const step=()=>{let left=54/3.6*12;while(i<ROUTE.length-1){const L=dist(ROUTE[i],ROUTE[i+1]);if(f*L+left<L){f+=left/L;break}left-=L-f*L;f=0;i++}
+    vt+=12000;if(i>=ROUTE.length-1){clearInterval(timer);note='模擬結束，已抵達玉里。';draw();return}
+    const a=ROUTE[i],b=ROUTE[i+1];place({lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f},vt,54/3.6);tick()};
+  step();step();timer=setInterval(step,1000)}
+
+$('go').onclick=()=>run==='live'?(stop(),draw()):live();
+$('demo').onclick=()=>run==='demo'?(stop(),draw()):demo();
+$('demoT').onclick=e=>{const h=e.target.dataset.h;if(h)demo(+h)};
+$('chips').onclick=e=>{const c=e.target.dataset.c;if(c){pick=c;draw()}};
+$('list').onclick=e=>{const i=e.target.dataset.skip;if(i){skipped.add(i);store.set('skip',[...skipped]);if(current===i)$('push').hidden=true;draw()}};
+$('reset').onclick=()=>{skipped.clear();store.set('skip',[]);draw()};
+const saved=store.get('set',{});for(const i of['mins','mode','gap'])if(saved[i])$(i).value=saved[i];
+if('voice'in saved)$('voice').checked=saved.voice;$('noti').checked=!!saved.noti&&window.Notification?.permission==='granted';
+for(const i of['mins','mode','gap','voice','noti'])$(i).onchange=async()=>{
+  if(i==='noti'&&$('noti').checked){const ok=window.Notification&&!framed&&await Notification.requestPermission().catch(()=>0)==='granted';if(!ok){$('noti').checked=false;note='通知橫幅需要先把本頁「加入主畫面」，再從主畫面開啟後允許。'}}
+  store.set('set',{mins:$('mins').value,mode:$('mode').value,gap:$('gap').value,voice:$('voice').checked,noti:$('noti').checked});draw();load()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&run==='live'){awake();follow();tick();load()}});
+if(!framed&&'serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(framed)demo();else draw();
+window.__t={isOpen,parse,query,effSpeed};
+}
+</script></body></html>
